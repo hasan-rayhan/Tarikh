@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0F1B2D">
 <title>তিন ক্যালেন্ডার</title>
+<meta name="claude:search" content="A Bangla calendar app showing English (Gregorian), Bangla (Bangabda) and Hijri dates together. It has a today view, a month grid with all three dates in each cell, a date converter, events, and a designer for home-screen widgets with live previews. Navy and gold mobile app layout with a bottom tab bar.">
 <style>
 @font-face{font-family:'Hind Siliguri';src:url(fonts/HindSiliguri-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:'Hind Siliguri';src:url(fonts/HindSiliguri-SemiBold.ttf) format('truetype');font-weight:500 600;font-display:swap}
@@ -275,7 +276,7 @@ const TX = {
   season:'ঋতু',todayEvents:'আজকের ইভেন্ট',noEvents:'আজ কোনো ইভেন্ট নেই',upcoming:'সামনের দিনগুলো',noUpcoming:'সামনের ৬০ দিনে কোনো ইভেন্ট নেই',
   myEvents:'আমার ইভেন্ট',noMine:'এখনো কোনো ইভেন্ট যোগ করেননি। জন্মদিন, বার্ষিকী বা যেকোনো দিন যোগ করুন, তিন ক্যালেন্ডারের যেকোনোটিতে।',
   addEvent:'ইভেন্ট যোগ করুন',editEvent:'ইভেন্ট বদলান',evTitle:'শিরোনাম',evTitlePh:'যেমন: আম্মুর জন্মদিন',evCal:'কোন ক্যালেন্ডারের তারিখ?',evDate:'তারিখ',
-  repeat:'পুনরাবৃত্তি',rNone:'একবার',rYear:'প্রতি বছর',rMonth:'প্রতি মাস',color:'রং',save:'সেভ করুন',cancel:'বাতিল',del:'মুছুন',delQ:'ইভেন্টটি মুছবেন?',
+  repeat:'পুনরাবৃত্তি',rNone:'একবার',rYear:'প্রতি বছর',rMonth:'প্রতি মাস',color:'রং',save:'সেভ করুন',cancel:'বাতিল',del:'মুছুন',delQ:'নিশ্চিত? আবার চাপুন',
   needTitle:'একটি শিরোনাম লিখুন',noDate:'এই তারিখটি এই ক্যালেন্ডারে নেই',saved:'সেভ হয়েছে',deleted:'মুছে ফেলা হয়েছে',
   inDays:d=>d===0?'আজ':d===1?'আগামীকাল':D(d)+' দিন পর',holiday:'দিবস',approx:'চাঁদ দেখার উপর নির্ভরশীল',
   convFrom:'কোন ক্যালেন্ডার থেকে?',pickDate:'তারিখ বাছুন',showInCal:'ক্যালেন্ডারে দেখুন',result:'ফলাফল',weekday:'বার',
@@ -300,7 +301,7 @@ const TX = {
   season:'Season',todayEvents:"Today's events",noEvents:'No events today',upcoming:'Coming up',noUpcoming:'No events in the next 60 days',
   myEvents:'My events',noMine:'No events yet. Add birthdays, anniversaries or any day, in any of the three calendars.',
   addEvent:'Add event',editEvent:'Edit event',evTitle:'Title',evTitlePh:"e.g. Mum's birthday",evCal:'Which calendar is the date in?',evDate:'Date',
-  repeat:'Repeat',rNone:'Once',rYear:'Every year',rMonth:'Every month',color:'Colour',save:'Save',cancel:'Cancel',del:'Delete',delQ:'Delete this event?',
+  repeat:'Repeat',rNone:'Once',rYear:'Every year',rMonth:'Every month',color:'Colour',save:'Save',cancel:'Cancel',del:'Delete',delQ:'Sure? Tap again',
   needTitle:'Please enter a title',noDate:'This date does not exist in this calendar',saved:'Saved',deleted:'Deleted',
   inDays:d=>d===0?'Today':d===1?'Tomorrow':'In '+d+' days',holiday:'Day',approx:'Depends on moon sighting',
   convFrom:'Convert from',pickDate:'Pick a date',showInCal:'Show in calendar',result:'Result',weekday:'Weekday',
@@ -543,7 +544,7 @@ function eventForm(ev, n){
     if (col) { ev.color = col.dataset.c; document.querySelectorAll('#fC button').forEach(b => b.classList.toggle('on', b === col)); }
     if (!a) return;
     if (a.dataset.act === 'cancel') return closeSheet();
-    if (a.dataset.act === 'del') { if (confirm(t('delQ'))) { E = E.filter(x => x.id !== ev.id); done(t('deleted')); } return; }
+    if (a.dataset.act === 'del') { if (!a.dataset.sure) { a.dataset.sure = '1'; a.textContent = t('delQ'); return; } E = E.filter(x => x.id !== ev.id); done(t('deleted')); return; }
     ev.title = $('#fT').value.trim();
     if (!ev.title) return toast(t('needTitle'));
     if (hint() == null) return toast(t('noDate'));
