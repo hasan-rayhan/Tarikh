@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">তিন ক্যালেন্ডার</string>
+    <string name="title_activity_main">তিন ক্যালেন্ডার</string>
+    <string name="package_name">com.notionstudio.tincalendar</string>
+    <string name="custom_url_scheme">com.notionstudio.tincalendar</string>
+    <string name="w_today">আজকের তারিখ</string>
+    <string name="w_month">মাসের পাতা</string>
+    <string name="w_strip">এক লাইন</string>
+    <string name="w_today_desc">ইংরেজি, বাংলা ও হিজরি — আজকের তারিখ একসাথে</string>
+    <string name="w_month_desc">পুরো মাস, তিন ক্যালেন্ডারের তারিখসহ</string>
+    <string name="w_strip_desc">এক লাইনে আজকের তিন তারিখ</string>
+    <string name="w_prev">আগের মাস</string>
+    <string name="w_next">পরের মাস</string>
+</resources>

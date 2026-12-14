@@ -1,0 +1,52 @@
+package com.notionstudio.tincalendar;
+
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/** Web side → widgets: stores settings/events and asks the launcher to add a widget. */
+@CapacitorPlugin(name = "WidgetBridge")
+public class WidgetBridgePlugin extends Plugin {
+
+    @PluginMethod
+    public void save(PluginCall call) {
+        final Context ctx = getContext().getApplicationContext();
+        WidgetUpdater.prefs(ctx).edit()
+            .putString("settings", call.getString("settings", "{}"))
+            .putString("events", call.getString("events", "[]"))
+            .apply();
+        new Thread(() -> WidgetUpdater.updateAll(ctx)).start();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void pin(PluginCall call) {
+        Context ctx = getContext();
+        String type = call.getString("type", "today");
+        Class<?> cls = "month".equals(type) ? MonthWidget.class : "strip".equals(type) ? StripWidget.class : TodayWidget.class;
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        boolean ok = false;
+        try {
+            if (mgr.isRequestPinAppWidgetSupported()) ok = mgr.requestPinAppWidget(new ComponentName(ctx, cls), null, null);
+        } catch (Exception ignored) {}
+        JSObject r = new JSObject();
+        r.put("supported", ok);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void count(PluginCall call) {
+        Context ctx = getContext();
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        JSObject r = new JSObject();
+        r.put("today", mgr.getAppWidgetIds(new ComponentName(ctx, TodayWidget.class)).length);
+        r.put("month", mgr.getAppWidgetIds(new ComponentName(ctx, MonthWidget.class)).length);
+        r.put("strip", mgr.getAppWidgetIds(new ComponentName(ctx, StripWidget.class)).length);
+        call.resolve(r);
+    }
+}

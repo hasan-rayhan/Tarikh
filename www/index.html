@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0F1B2D">
+<title>তিন ক্যালেন্ডার</title>
+<style>
+@font-face{font-family:'Hind Siliguri';src:url(fonts/HindSiliguri-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Hind Siliguri';src:url(fonts/HindSiliguri-SemiBold.ttf) format('truetype');font-weight:500 600;font-display:swap}
+@font-face{font-family:'Hind Siliguri';src:url(fonts/HindSiliguri-Bold.ttf) format('truetype');font-weight:700 900;font-display:swap}
+@font-face{font-family:'BnDigits';src:url(fonts/TiroBangla-Regular.ttf) format('truetype');unicode-range:U+09E6-09EF}
+@font-face{font-family:'Amiri Cal';src:url(fonts/Amiri-Regular.ttf) format('truetype');font-weight:400 500}
+@font-face{font-family:'Amiri Cal';src:url(fonts/Amiri-Bold.ttf) format('truetype');font-weight:600 900}
+:root{
+  --font:'BnDigits','Hind Siliguri','Amiri Cal',system-ui,sans-serif;
+  --brand:#0F1B2D;--acc:#F5A524;--en:#3D8BFD;--bn:#1FA463;--hj:#D9932B;--fri:#E5484D;
+  --bg:#F3F5F9;--card:#FFFFFF;--pane:#EEF1F6;--ink:#152033;--soft:#64708A;--line:#E1E6EE;
+  --sel:#152033;--onsel:#FFFFFF;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+}
+:root[data-theme=dark]{
+  --bg:#0B1320;--card:#131D2E;--pane:#1A2639;--ink:#E8EDF5;--soft:#93A0B6;--line:#243249;
+  --sel:#E8EDF5;--onsel:#0B1320;--shadow:none;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:19px;margin:0;font-weight:700;flex:1;line-height:1.25}
+header.top h1 small{display:block;font-size:12.5px;font-weight:500;color:#AFC0D8}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.08);display:grid;place-items:center;color:#fff}
+.icon-btn svg{width:22px;height:22px}
+main{padding:14px 14px 0}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);padding:16px;margin-bottom:14px}
+.lab{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:16px 2px 8px;letter-spacing:.01em}
+.lab:first-child{margin-top:0}
+.muted{color:var(--soft)}
+/* hero */
+.hero{background:linear-gradient(140deg,#13284A,#0F1B2D 60%);color:#fff;border:0;position:relative;overflow:hidden}
+.hero .wk{font-size:15px;color:#C9D6EA;font-weight:500}
+.hero .big{display:flex;align-items:flex-end;gap:12px;margin:2px 0 12px}
+.hero .big b{font-size:64px;line-height:.95;font-weight:700;color:var(--acc)}
+.hero .big span{font-size:20px;font-weight:600;line-height:1.3;padding-bottom:4px}
+.hero .big span small{display:block;font-size:13px;color:#AFC0D8;font-weight:500}
+.drow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.1)}
+.drow i{width:10px;height:10px;border-radius:50%;flex:none}
+.drow div{flex:1;min-width:0}
+.drow b{display:block;font-size:17px;font-weight:600}
+.drow small{color:#AFC0D8;font-size:13px}
+.drow .ar{font-family:'Amiri Cal',serif;font-size:19px;direction:rtl;text-align:left;color:#F3D9A8}
+.seg{display:flex;background:var(--pane);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 6px;font-weight:600;font-size:14.5px;color:var(--soft);min-height:42px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* events */
+.ev{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .sw{width:6px;align-self:stretch;border-radius:4px;flex:none}
+.ev div{flex:1;min-width:0}
+.ev b{display:block;font-weight:600;font-size:15.5px}
+.ev small{color:var(--soft);font-size:13px}
+.ev .when{font-size:13px;color:var(--soft);text-align:right;flex:none}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:20px;background:var(--pane);color:var(--soft);margin-left:4px;font-weight:600}
+.empty{color:var(--soft);text-align:center;padding:18px 6px;font-size:14.5px}
+/* month */
+.mhead{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+.mhead .t{flex:1;min-width:0}
+.mhead h2{margin:0;font-size:21px;line-height:1.25}
+.mhead p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+.nav{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.nav svg{width:20px;height:20px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:600;font-size:14px;min-height:38px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.grid .wh{text-align:center;font-size:12.5px;font-weight:600;color:var(--soft);padding:4px 0}
+.grid .wh.f{color:var(--fri)}
+.cell{border:0;background:transparent;border-radius:12px;min-height:62px;padding:5px 1px 4px;display:flex;flex-direction:column;align-items:center;gap:0;position:relative}
+.cell .m{font-size:19px;font-weight:600;line-height:1.2}
+.cell .s{display:flex;gap:4px;font-size:10.5px;font-weight:600;line-height:1.3}
+.cell .s .x{white-space:nowrap}
+.cell.f .m{color:var(--fri)}
+.cell.out{opacity:.32}
+.cell.today{background:var(--acc)}
+.cell.today .m{color:#1B2430}
+.cell.today .s span{color:#1B2430!important;opacity:.8}
+.cell.sel:not(.today){background:var(--pane);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.cell .dots{position:absolute;bottom:3px;display:flex;gap:2px}
+.cell .dots i{width:5px;height:5px;border-radius:50%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+/* forms */
+.row3{display:grid;grid-template-columns:.8fr 1.6fr 1fr;gap:8px}
+select,input[type=text]{width:100%;border:1px solid var(--line);background:var(--pane);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px}
+.res{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.res:last-child{border-bottom:0}
+.res i{width:10px;height:10px;border-radius:50%;flex:none}
+.res div{flex:1}
+.res b{display:block;font-size:17px}
+.res small{color:var(--soft);font-size:13px}
+.res .ar{font-family:'Amiri Cal',serif;font-size:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 18px;font-weight:700;font-size:15.5px;min-height:48px;background:var(--sel);color:var(--onsel)}
+.btn.acc{background:var(--acc);color:#1B2430}
+.btn.ghost{background:var(--pane);color:var(--ink)}
+.btn.block{width:100%}
+.btns{display:flex;gap:10px;margin-top:14px}
+.btns .btn{flex:1}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:38px;height:38px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.colors button.on{border-color:var(--ink)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.themes button{border:2px solid transparent;border-radius:12px;padding:10px 6px;font-weight:600;font-size:13.5px;min-height:50px}
+.themes button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.check{display:flex;align-items:center;gap:12px;padding:10px 2px;min-height:48px}
+.check input{width:22px;height:22px;accent-color:var(--brand);flex:none}
+:root[data-theme=dark] .check input{accent-color:var(--acc)}
+.check span{flex:1}
+.check small{display:block;color:var(--soft);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+.rangev{display:flex;justify-content:space-between;font-size:13.5px;color:var(--soft)}
+/* widgets */
+.wtypes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wtypes button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 6px;font-weight:600;font-size:13.5px;display:grid;justify-items:center;gap:4px;min-height:74px}
+.wtypes button svg{width:30px;height:30px;color:var(--soft)}
+.wtypes button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.wtypes button.on svg{color:var(--acc)}
+.stage{border-radius:18px;padding:22px 14px;display:grid;place-items:center;background:linear-gradient(160deg,#5A7BA6,#2D3E63 45%,#1D2440);min-height:190px;position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.25),transparent 40%),radial-gradient(circle at 85% 90%,rgba(245,165,36,.25),transparent 45%)}
+.stage canvas{position:relative;max-width:100%;filter:drop-shadow(0 6px 16px rgba(0,0,0,.25))}
+.stage.light{background:linear-gradient(160deg,#F4E9D8,#DCE6F2)}
+.sizes{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.sizes button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;min-height:34px}
+.sizes button.on{background:var(--sel);color:var(--onsel);border-color:var(--sel)}
+.note{background:var(--pane);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--soft);margin:12px 0 0}
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs .in{display:flex;max-width:560px;width:100%}
+nav.tabs button{flex:1;border:0;background:transparent;display:grid;justify-items:center;gap:1px;padding:6px 2px;font-size:12.5px;font-weight:600;color:var(--soft);min-height:56px;border-radius:12px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs button.on svg{color:var(--acc)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(5,10,20,.5);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.scrim.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#152033;color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.del{border:0;background:transparent;color:var(--fri);width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+.del svg{width:20px;height:20px}
+/* developer */
+.dev{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.devrow{display:flex;align-items:center;gap:14px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:64px;border-bottom:1px solid var(--line)}
+.devrow>span{flex:1;display:grid}
+.devrow small{color:var(--soft);font-size:14px}
+.devrow .hr,.devrow .ns{width:48px;height:48px;flex:none}
+.devrow .go{width:20px;height:20px;color:var(--soft);flex:none}
+.ver{margin:0;padding:10px 14px;font-size:13px;color:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1><span data-i="appName"></span><small id="hdrDate"></small></h1>
+    <button class="icon-btn" id="themeBtn" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button class="icon-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+
+  <main>
+    <!-- TODAY -->
+    <section id="tab-today"></section>
+    <!-- MONTH -->
+    <section id="tab-month" hidden>
+      <div class="seg" id="mcalSeg"></div>
+      <div class="mhead">
+        <button class="nav" id="mPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="t"><h2 id="mTitle"></h2><p id="mSub"></p></div>
+        <button class="chip" id="mToday" data-i="today"></button>
+        <button class="nav" id="mNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+      <div class="card" style="padding:10px 8px">
+        <div class="grid" id="mGrid"></div>
+        <div class="legend" id="mLegend" style="padding:0 6px"></div>
+      </div>
+      <div id="mList"></div>
+    </section>
+    <!-- CONVERT -->
+    <section id="tab-conv" hidden>
+      <div class="card">
+        <span class="lab" data-i="convFrom"></span>
+        <div class="seg" id="cSeg"></div>
+        <span class="lab" data-i="pickDate"></span>
+        <div class="row3"><select id="cD"></select><select id="cM"></select><select id="cY"></select></div>
+        <div class="btns"><button class="btn ghost" id="cToday" data-i="today"></button><button class="btn" id="cShow" data-i="showInCal"></button></div>
+      </div>
+      <div class="card" id="cOut"></div>
+      <div class="card">
+        <span class="lab" data-i="diffT"></span>
+        <p class="muted" style="margin:0 0 10px;font-size:14px" data-i="diffD"></p>
+        <div class="row3"><select id="dD"></select><select id="dM"></select><select id="dY"></select></div>
+        <p id="dOut" style="margin:12px 0 0;font-size:16px;font-weight:600"></p>
+      </div>
+    </section>
+    <!-- EVENTS -->
+    <section id="tab-events" hidden>
+      <button class="btn acc block" id="addEv" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-i="addEvent"></span></button>
+      <span class="lab" data-i="myEvents"></span>
+      <div class="card" id="evMine" style="padding:6px 14px"></div>
+      <span class="lab" data-i="upcoming"></span>
+      <div class="card" id="evUp" style="padding:6px 14px"></div>
+    </section>
+    <!-- WIDGETS -->
+    <section id="tab-widgets" hidden>
+      <div class="wtypes" id="wTypes"></div>
+      <div class="card" style="margin-top:14px;padding:12px">
+        <div class="stage" id="wStage"><canvas id="wCanvas"></canvas></div>
+        <div class="sizes" id="wSizes"></div>
+        <div class="btns"><button class="btn acc" id="wPin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-i="addHome"></span></button></div>
+        <p class="note" id="wNote"></p>
+      </div>
+      <div class="card">
+        <span class="lab" data-i="wTheme"></span>
+        <div class="themes" id="wThemes"></div>
+        <span class="lab" data-i="wAccent"></span>
+        <div class="colors" id="wAccents"></div>
+        <span class="lab"><span data-i="wOpacity"></span></span>
+        <input type="range" id="wOp" min="15" max="100" step="5">
+        <div class="rangev"><span data-i="glass"></span><span id="wOpV"></span><span data-i="solid"></span></div>
+        <span class="lab" data-i="wRadius"></span>
+        <input type="range" id="wRad" min="0" max="32" step="2">
+      </div>
+      <div class="card">
+        <span class="lab" data-i="wPrimary"></span>
+        <div class="seg" id="wPrim"></div>
+        <span class="lab" data-i="wShow"></span>
+        <label class="check"><input type="checkbox" id="wShEn"><span><b><span data-i="calEn"></span></b></span><i style="width:10px;height:10px;border-radius:50%;background:var(--en)"></i></label>
+        <label class="check"><input type="checkbox" id="wShBn"><span><b><span data-i="calBn"></span></b></span><i style="width:10px;height:10px;border-radius:50%;background:var(--bn)"></i></label>
+        <label class="check"><input type="checkbox" id="wShHj"><span><b><span data-i="calHj"></span></b></span><i style="width:10px;height:10px;border-radius:50%;background:var(--hj)"></i></label>
+        <label class="check"><input type="checkbox" id="wAr"><span><b data-i="hijriAr"></b><small data-i="hijriArD"></small></span></label>
+        <label class="check"><input type="checkbox" id="wEv"><span><b data-i="wEvents"></b><small data-i="wEventsD"></small></span></label>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs"><div class="in" id="tabs"></div></nav>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="cal.js"></script>
+<script src="widget.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const C = window.Cal;
+const ICON = {
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><rect x="7.5" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none"/></svg>',
+  month:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01M16.5 17h.01"/></svg>',
+  conv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>',
+  events:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+  widgets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="18" height="7.5" rx="2"/></svg>',
+  wToday:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="26" height="18" rx="4"/><path d="M16 11v10" stroke-width="1.5"/><path d="M7 13h5M7 18h4M19 13h6M19 18h5" stroke-linecap="round"/></svg>',
+  wMonth:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="24" height="24" rx="4"/><path d="M8 11h10M9 16h.01M13 16h.01M17 16h.01M21 16h.01M9 20h.01M13 20h.01M17 20h.01M21 20h.01M9 24h.01M13 24h.01" stroke-linecap="round" stroke-width="2.6"/></svg>',
+  wStrip:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="10" width="28" height="12" rx="4"/><path d="M7 15h12M7 18.5h8" stroke-linecap="round"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'
+};
+
+/* ---------- text ---------- */
+const TX = {
+ bn:{appName:'তিন ক্যালেন্ডার',today:'আজ',month:'মাস',conv:'রূপান্তর',events:'ইভেন্ট',widgets:'উইজেট',
+  calEn:'ইংরেজি',calBn:'বাংলা',calHj:'হিজরি',calEnL:'ইংরেজি (খ্রিস্টাব্দ)',calBnL:'বাংলা (বঙ্গাব্দ)',calHjL:'হিজরি (আরবি)',
+  season:'ঋতু',todayEvents:'আজকের ইভেন্ট',noEvents:'আজ কোনো ইভেন্ট নেই',upcoming:'সামনের দিনগুলো',noUpcoming:'সামনের ৬০ দিনে কোনো ইভেন্ট নেই',
+  myEvents:'আমার ইভেন্ট',noMine:'এখনো কোনো ইভেন্ট যোগ করেননি। জন্মদিন, বার্ষিকী বা যেকোনো দিন যোগ করুন, তিন ক্যালেন্ডারের যেকোনোটিতে।',
+  addEvent:'ইভেন্ট যোগ করুন',editEvent:'ইভেন্ট বদলান',evTitle:'শিরোনাম',evTitlePh:'যেমন: আম্মুর জন্মদিন',evCal:'কোন ক্যালেন্ডারের তারিখ?',evDate:'তারিখ',
+  repeat:'পুনরাবৃত্তি',rNone:'একবার',rYear:'প্রতি বছর',rMonth:'প্রতি মাস',color:'রং',save:'সেভ করুন',cancel:'বাতিল',del:'মুছুন',delQ:'ইভেন্টটি মুছবেন?',
+  needTitle:'একটি শিরোনাম লিখুন',noDate:'এই তারিখটি এই ক্যালেন্ডারে নেই',saved:'সেভ হয়েছে',deleted:'মুছে ফেলা হয়েছে',
+  inDays:d=>d===0?'আজ':d===1?'আগামীকাল':D(d)+' দিন পর',holiday:'দিবস',approx:'চাঁদ দেখার উপর নির্ভরশীল',
+  convFrom:'কোন ক্যালেন্ডার থেকে?',pickDate:'তারিখ বাছুন',showInCal:'ক্যালেন্ডারে দেখুন',result:'ফলাফল',weekday:'বার',
+  diffT:'দুই তারিখের ব্যবধান',diffD:'উপরের তারিখ থেকে এই তারিখ পর্যন্ত কত দিন (একই ক্যালেন্ডারে)।',
+  diff:(d,y,m,dd)=>`${D(Math.abs(d))} দিন ${d<0?'আগে':'পরে'}${y||m?` (প্রায় ${y?D(y)+' বছর ':''}${m?D(m)+' মাস ':''}${dd?D(dd)+' দিন':''})`:''}`,
+  addHome:'হোম স্ক্রিনে যোগ করুন',wToday:'আজকের তারিখ',wMonth:'মাসের পাতা',wStrip:'এক লাইন',
+  wTheme:'রঙের থিম',wAccent:'আজকের দিনের রং',wOpacity:'ব্যাকগ্রাউন্ড',glass:'স্বচ্ছ',solid:'পুরো রং',wRadius:'কোণের গোলভাব',
+  wPrimary:'মূল ক্যালেন্ডার',wShow:'আর কোন ক্যালেন্ডার দেখাবে',hijriAr:'হিজরি তারিখ আরবিতে',hijriArD:'যেমন ٦ رجب ١٤٤٨',
+  wEvents:'ইভেন্ট দেখান',wEventsD:'আজকের ইভেন্ট ও মাসের পাতায় বিন্দু',
+  wNoteApp:'উইজেটে চাপলে অ্যাপ খুলবে। মাসের পাতায় ‹ › চেপে আগের-পরের মাস দেখা যায়, মাসের নামে চাপলে আবার এই মাসে ফিরে আসে। পরিবর্তন সাথে সাথে হোম স্ক্রিনে বসে যায়।',
+  wNoteWeb:'এটা প্রিভিউ। আসল উইজেট অ্যান্ড্রয়েড অ্যাপে হোম স্ক্রিনে যোগ করা যায়।',
+  pinOk:'আপনার লঞ্চারের বার্তায় “যোগ করুন” চাপুন',pinNo:'এই লঞ্চার সরাসরি যোগ সমর্থন করে না। হোম স্ক্রিনের খালি জায়গায় চেপে ধরুন → উইজেট → তিন ক্যালেন্ডার।',
+  pinWeb:'এটা অ্যান্ড্রয়েড অ্যাপে কাজ করবে',
+  thNavy:'নেভি',thLight:'সাদা',thBlack:'কালো',thGreen:'সবুজ',thMaroon:'মেরুন',thCream:'ক্রিম',
+  settings:'সেটিংস',lang:'অ্যাপের ভাষা',appTheme:'অ্যাপের থিম',light:'আলো',dark:'অন্ধকার',auto:'ফোনের মতো',
+  weekStart:'সপ্তাহ শুরু',hAdj:'হিজরি তারিখ সমন্বয়',hAdjD:'বাংলাদেশে সাধারণত সৌদি আরবের এক দিন পরে মাস শুরু হয়। চাঁদ দেখার ঘোষণা অনুযায়ী এক দিন আগে-পিছে করুন।',
+  hAdjV:a=>a===0?'উম্মুল কুরা (সৌদি)':(a>0?'+':'−')+D(Math.abs(a))+' দিন',showHol:'দিবস ও ধর্মীয় দিন দেখান',showHolD:'জাতীয় দিবস, পহেলা বৈশাখ, ঈদ ইত্যাদি',
+  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তিন ক্যালেন্ডার · সংস্করণ ১.০',close:'বন্ধ করুন',
+  eraEn:'খ্রিস্টাব্দ',eraBn:'বঙ্গাব্দ',eraHj:'হিজরি'},
+ en:{appName:'Tin Calendar',today:'Today',month:'Month',conv:'Convert',events:'Events',widgets:'Widgets',
+  calEn:'English',calBn:'Bangla',calHj:'Hijri',calEnL:'English (Gregorian)',calBnL:'Bangla (Bangabda)',calHjL:'Hijri (Arabic)',
+  season:'Season',todayEvents:"Today's events",noEvents:'No events today',upcoming:'Coming up',noUpcoming:'No events in the next 60 days',
+  myEvents:'My events',noMine:'No events yet. Add birthdays, anniversaries or any day, in any of the three calendars.',
+  addEvent:'Add event',editEvent:'Edit event',evTitle:'Title',evTitlePh:"e.g. Mum's birthday",evCal:'Which calendar is the date in?',evDate:'Date',
+  repeat:'Repeat',rNone:'Once',rYear:'Every year',rMonth:'Every month',color:'Colour',save:'Save',cancel:'Cancel',del:'Delete',delQ:'Delete this event?',
+  needTitle:'Please enter a title',noDate:'This date does not exist in this calendar',saved:'Saved',deleted:'Deleted',
+  inDays:d=>d===0?'Today':d===1?'Tomorrow':'In '+d+' days',holiday:'Day',approx:'Depends on moon sighting',
+  convFrom:'Convert from',pickDate:'Pick a date',showInCal:'Show in calendar',result:'Result',weekday:'Weekday',
+  diffT:'Days between two dates',diffD:'Days from the date above to this one (same calendar).',
+  diff:(d,y,m,dd)=>`${Math.abs(d)} days ${d<0?'before':'after'}${y||m?` (about ${y?y+' yr ':''}${m?m+' mo ':''}${dd?dd+' d':''})`:''}`,
+  addHome:'Add to home screen',wToday:'Today',wMonth:'Month page',wStrip:'One line',
+  wTheme:'Colour theme',wAccent:"Today's colour",wOpacity:'Background',glass:'See-through',solid:'Solid',wRadius:'Corner roundness',
+  wPrimary:'Main calendar',wShow:'Also show',hijriAr:'Hijri date in Arabic',hijriArD:'e.g. ٦ رجب ١٤٤٨',
+  wEvents:'Show events',wEventsD:"Today's event, and dots on the month page",
+  wNoteApp:'Tap a widget to open the app. On the month page, tap ‹ › for other months and the month name to come back. Changes reach the home screen straight away.',
+  wNoteWeb:'This is a preview. The real widget is added to the home screen from the Android app.',
+  pinOk:'Tap “Add” in your launcher’s message',pinNo:"This launcher can't add widgets directly. Long-press an empty spot on the home screen → Widgets → Tin Calendar.",
+  pinWeb:'This works in the Android app',
+  thNavy:'Navy',thLight:'White',thBlack:'Black',thGreen:'Green',thMaroon:'Maroon',thCream:'Cream',
+  settings:'Settings',lang:'App language',appTheme:'App theme',light:'Light',dark:'Dark',auto:'Like phone',
+  weekStart:'Week starts on',hAdj:'Hijri date adjustment',hAdjD:'In Bangladesh months usually start a day after Saudi Arabia. Move a day either way to match the moon-sighting announcement.',
+  hAdjV:a=>a===0?'Umm al-Qura (Saudi)':(a>0?'+':'−')+Math.abs(a)+(Math.abs(a)===1?' day':' days'),showHol:'Show national & religious days',showHolD:'National days, Pohela Boishakh, Eid and more',
+  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tin Calendar · Version 1.0',close:'Close',
+  eraEn:'AD',eraBn:'BS',eraHj:'AH'}
+};
+const L = () => S.lang === 'en' ? 'en' : 'bn';
+const t = k => TX[L()][k];
+const D = v => C.digits(v, L() === 'en' ? 'en' : 'bn');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- state ---------- */
+const THEMES = {
+  navy:{bg:'#0F1B2D',fg:'#FFFFFF',sub:'#9FB0C8'}, light:{bg:'#FFFFFF',fg:'#1B2430',sub:'#6B7684'},
+  black:{bg:'#000000',fg:'#FFFFFF',sub:'#9A9A9A'}, green:{bg:'#006A4E',fg:'#FFFFFF',sub:'#BFE3D6'},
+  maroon:{bg:'#5B1A2E',fg:'#FFFFFF',sub:'#E6C2CC'}, cream:{bg:'#FFF6E5',fg:'#3B2A14',sub:'#8A7357'}
+};
+const ACCENTS = ['#F5A524','#E5484D','#30A46C','#3E63DD','#8E4EC6','#12A594','#F76B15'];
+const EV_COLORS = ['#3E63DD','#E5484D','#30A46C','#F5A524','#8E4EC6','#12A594'];
+const wdef = (primary, extra) => Object.assign({theme:'navy',bg:'#0F1B2D',fg:'#FFFFFF',sub:'#9FB0C8',accent:'#F5A524',opacity:92,radius:22,primary,show:{en:true,bn:true,hj:true},hijriAr:false,events:true}, extra||{});
+const DEF = {lang:'bn',theme:'auto',weekStart:6,hijriAdj:-1,holidays:true,monthCal:'en',
+  widgets:{today:wdef('en'),month:wdef('en'),strip:wdef('en',{radius:18})}};
+function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
+let S = load('tc.settings', null);
+S = Object.assign(JSON.parse(JSON.stringify(DEF)), S || {});
+for (const k of ['today','month','strip']) S.widgets[k] = Object.assign(wdef('en'), DEF.widgets[k], (S.widgets||{})[k] || {});
+let E = load('tc.events', []);
+C.setHijriAdj(S.hijriAdj);
+
+let NATIVE = null;
+function saveAll(){
+  try{ localStorage.setItem('tc.settings', JSON.stringify(S)); localStorage.setItem('tc.events', JSON.stringify(E)); }catch(e){}
+  pushNative();
+}
+let pushT = 0;
+function pushNative(){
+  if (!NATIVE) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => { NATIVE.save({settings: JSON.stringify(S), events: JSON.stringify(E)}).catch(()=>{}); }, 250);
+}
+
+/* ---------- built-in days ---------- */
+const HOL = [
+ {cal:'en',m:1,d:1,bn:'ইংরেজি নববর্ষ',en:"New Year's Day"},
+ {cal:'en',m:2,d:21,bn:'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস',en:"Language Martyrs' Day"},
+ {cal:'en',m:3,d:26,bn:'স্বাধীনতা দিবস',en:'Independence Day'},
+ {cal:'en',m:5,d:1,bn:'মে দিবস',en:'May Day'},
+ {cal:'en',m:12,d:16,bn:'বিজয় দিবস',en:'Victory Day'},
+ {cal:'en',m:12,d:25,bn:'বড়দিন',en:'Christmas Day'},
+ {cal:'bn',m:1,d:1,bn:'পহেলা বৈশাখ (বাংলা নববর্ষ)',en:'Pohela Boishakh (Bangla New Year)'},
+ {cal:'bn',m:11,d:1,bn:'পহেলা ফাল্গুন (বসন্ত উৎসব)',en:'Pohela Falgun (spring festival)'},
+ {cal:'hj',m:1,d:1,bn:'হিজরি নববর্ষ',en:'Islamic New Year'},
+ {cal:'hj',m:1,d:10,bn:'আশুরা',en:'Ashura'},
+ {cal:'hj',m:3,d:12,bn:'ঈদে মিলাদুন্নবী (সা.)',en:'Eid-e-Miladunnabi'},
+ {cal:'hj',m:7,d:27,bn:'শবে মেরাজ',en:"Shab-e-Me'raj"},
+ {cal:'hj',m:8,d:15,bn:'শবে বরাত',en:'Shab-e-Barat'},
+ {cal:'hj',m:9,d:1,bn:'রমজান শুরু',en:'Ramadan begins'},
+ {cal:'hj',m:9,d:27,bn:'শবে কদর',en:'Shab-e-Qadr'},
+ {cal:'hj',m:10,d:1,bn:'ঈদুল ফিতর',en:'Eid-ul-Fitr'},
+ {cal:'hj',m:12,d:10,bn:'ঈদুল আজহা',en:'Eid-ul-Azha'}
+];
+function occurs(ev, n){
+  const c = C.toCal(ev.cal, n);
+  if (ev.repeat === 'yearly') return c.m === ev.m && c.d === ev.d && c.y >= ev.y;
+  if (ev.repeat === 'monthly') return c.d === ev.d && (c.y > ev.y || (c.y === ev.y && c.m >= ev.m));
+  return c.y === ev.y && c.m === ev.m && c.d === ev.d;
+}
+let evCache = new Map();
+function eventsOn(n){
+  if (evCache.has(n)) return evCache.get(n);
+  const out = [];
+  E.forEach(ev => { if (occurs(ev, n)) out.push({title:ev.title,color:ev.color,ev}); });
+  if (S.holidays) HOL.forEach(h => { const c = C.toCal(h.cal, n); if (c.m === h.m && c.d === h.d) out.push({title:h[L()],color:'#E5484D',hol:true,approx:h.cal==='hj'}); });
+  evCache.set(n, out); return out;
+}
+function resetCache(){ evCache = new Map(); }
+
+/* ---------- formatting ---------- */
+const CAL_COLOR = {en:'var(--en)',bn:'var(--bn)',hj:'var(--hj)'};
+const fmt = (cal, n, o) => C.format(cal, C.toCal(cal, n), L(), o);
+const fmtAr = n => C.format('hj', C.toHijri(n), 'ar');
+const wk = n => C.WEEK[L()][C.fromDayNum(n).w];
+const era = cal => t({en:'eraEn',bn:'eraBn',hj:'eraHj'}[cal]);
+const calName = cal => t({en:'calEn',bn:'calBn',hj:'calHj'}[cal]);
+
+function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
+
+/* ---------- tabs ---------- */
+const TABS = ['today','month','conv','events','widgets'];
+let TAB = 'today';
+function drawTabs(){
+  $('#tabs').innerHTML = TABS.map(k => `<button data-t="${k}" class="${k===TAB?'on':''}">${ICON[k]}<span>${t(k)}</span></button>`).join('');
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.t); };
+function go(k){
+  TAB = k;
+  TABS.forEach(x => $('#tab-' + x).hidden = x !== k);
+  drawTabs(); render(); window.scrollTo(0, 0);
+}
+
+/* ---------- today ---------- */
+function renderToday(){
+  const n = C.todayNum(), b = C.toBangla(n), g = C.fromDayNum(n);
+  const evs = eventsOn(n);
+  let html = `<div class="card hero">
+    <div class="wk">${wk(n)}</div>
+    <div class="big"><b>${D(g.d)}</b><span>${C.monthName('en', g.m, L())} ${D(g.y)}<small>${era('en')}</small></span></div>
+    <div class="drow"><i style="background:var(--bn)"></i><div><b>${fmt('bn', n)}</b><small>${era('bn')} · ${t('season')}: ${C.SEASON[L()][C.season(b.m)]}</small></div></div>
+    <div class="drow"><i style="background:var(--hj)"></i><div><b>${fmt('hj', n)}</b><small>${era('hj')}</small></div><span class="ar">${fmtAr(n)}</span></div>
+  </div>`;
+  html += `<span class="lab">${t('todayEvents')}</span><div class="card" style="padding:6px 14px">` +
+    (evs.length ? evs.map(e => evRow(e, n, true)).join('') : `<div class="empty">${t('noEvents')}</div>`) + `</div>`;
+  html += `<span class="lab">${t('upcoming')}</span><div class="card" style="padding:6px 14px">${upcomingHtml(n + 1, 60, 8)}</div>`;
+  $('#tab-today').innerHTML = html;
+}
+function evRow(e, n, noWhen, delta){
+  const sub = e.hol ? `${t('holiday')}${e.approx ? ' · ' + t('approx') : ''}` :
+    `${fmt(e.ev.cal, n)}${e.ev.repeat !== 'none' ? ' · ' + t(e.ev.repeat === 'yearly' ? 'rYear' : 'rMonth') : ''}`;
+  return `<div class="ev" ${e.ev ? `data-ev="${e.ev.id}"` : ''}><span class="sw" style="background:${e.color}"></span><div><b>${esc(e.title)}</b><small>${esc(sub)}</small></div>${noWhen ? '' : `<span class="when">${t('inDays')(delta)}<br>${D(C.fromDayNum(n).d)} ${C.monthName('en', C.fromDayNum(n).m, L())}</span>`}</div>`;
+}
+function upcomingHtml(from, days, max){
+  const rows = [];
+  for (let n = from; n < from + days && rows.length < max; n++) eventsOn(n).forEach(e => { if (rows.length < max) rows.push(evRow(e, n, false, n - C.todayNum())); });
+  return rows.length ? rows.join('') : `<div class="empty">${t('noUpcoming')}</div>`;
+}
+
+/* ---------- month ---------- */
+let mAnchor = C.todayNum(), mSel = C.todayNum();
+function renderMonth(){
+  const P = S.monthCal;
+  $('#mcalSeg').innerHTML = ['en','bn','hj'].map(c => `<button data-c="${c}" class="${c===P?'on':''}">${calName(c)}</button>`).join('');
+  const sp = C.monthSpan(P, mAnchor), today = C.todayNum();
+  $('#mTitle').textContent = `${C.monthName(P, sp.m, L())} ${D(sp.y)}`;
+  $('#mSub').innerHTML = ['en','bn','hj'].filter(c => c !== P).map(cal => {
+    const a = C.toCal(cal, sp.start), b = C.toCal(cal, sp.start + sp.len - 1);
+    return `<span style="white-space:nowrap"><span style="color:${CAL_COLOR[cal]}">●</span> ${C.monthName(cal, a.m, L())}${b.m !== a.m ? '–' + C.monthName(cal, b.m, L()) : ''} ${D(b.y)}</span>`;
+  }).join(' &nbsp; ');
+  const ws = S.weekStart, lead = (C.fromDayNum(sp.start).w - ws + 7) % 7;
+  const total = Math.ceil((lead + sp.len) / 7) * 7, secs = ['en','bn','hj'].filter(c => c !== P);
+  let h = '';
+  for (let i = 0; i < 7; i++){ const w = (ws + i) % 7; h += `<div class="wh ${w===5?'f':''}">${C.WEEK_S[L()][w]}</div>`; }
+  for (let i = 0; i < total; i++){
+    const n = sp.start - lead + i, inM = i >= lead && i < lead + sp.len, w = C.fromDayNum(n).w;
+    const ev = eventsOn(n), cp = C.toCal(P, n);
+    const sec = secs.map(cal => { const c = C.toCal(cal, n); return `<span class="x" style="color:${CAL_COLOR[cal]}">${D(c.d)}</span>`; }).join('');
+    h += `<button class="cell ${inM?'':'out'} ${w===5?'f':''} ${n===today?'today':''} ${n===mSel?'sel':''}" data-n="${n}"><span class="m">${D(cp.d)}</span><span class="s">${sec}</span>${ev.length ? `<span class="dots">${ev.slice(0,3).map(e => `<i style="background:${e.color}"></i>`).join('')}</span>` : ''}</button>`;
+  }
+  $('#mGrid').innerHTML = h;
+  $('#mLegend').innerHTML = ['en','bn','hj'].map(c => `<span><i style="background:${CAL_COLOR[c]}"></i>${calName(c)}${c===P?' ★':''}</span>`).join('');
+  // events in this month
+  const rows = [];
+  for (let n = sp.start; n < sp.start + sp.len; n++) eventsOn(n).forEach(e => rows.push(evRow(e, n, false, n - today)));
+  $('#mList').innerHTML = rows.length ? `<span class="lab">${t('events')}</span><div class="card" style="padding:6px 14px">${rows.join('')}</div>` : '';
+}
+$('#mcalSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.monthCal = b.dataset.c; saveAll(); renderMonth(); };
+$('#mPrev').onclick = () => { const sp = C.monthSpan(S.monthCal, mAnchor); mAnchor = sp.start - 1; renderMonth(); };
+$('#mNext').onclick = () => { const sp = C.monthSpan(S.monthCal, mAnchor); mAnchor = sp.start + sp.len; renderMonth(); };
+$('#mToday').onclick = () => { mAnchor = mSel = C.todayNum(); renderMonth(); };
+$('#mGrid').onclick = e => { const b = e.target.closest('.cell'); if (!b) return; mSel = +b.dataset.n; renderMonth(); daySheet(mSel); };
+(() => { // swipe between months
+  let x0 = null, y0 = 0;
+  const g = $('#mGrid');
+  g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  g.addEventListener('touchend', e => {
+    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? $('#mNext') : $('#mPrev')).click();
+  });
+})();
+
+/* ---------- sheets ---------- */
+function openSheet(html){ $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#scrim').classList.add('open'); }
+function closeSheet(){ $('#scrim').classList.remove('open'); }
+$('#scrim').onclick = e => { if (e.target.id === 'scrim') closeSheet(); };
+function daySheet(n){
+  const evs = eventsOn(n), b = C.toBangla(n);
+  openSheet(`<h3>${wk(n)}</h3>
+   <div class="res"><i style="background:var(--en)"></i><div><b>${fmt('en', n)}</b><small>${t('calEnL')}</small></div></div>
+   <div class="res"><i style="background:var(--bn)"></i><div><b>${fmt('bn', n)}</b><small>${t('calBnL')} · ${C.SEASON[L()][C.season(b.m)]}</small></div></div>
+   <div class="res"><i style="background:var(--hj)"></i><div><b>${fmt('hj', n)}</b><small>${t('calHjL')}</small></div><span class="ar">${fmtAr(n)}</span></div>
+   ${evs.length ? `<span class="lab">${t('events')}</span>` + evs.map(e => evRow(e, n, true)).join('') : ''}
+   <div class="btns"><button class="btn ghost" data-act="close">${t('close')}</button><button class="btn acc" data-act="add">${t('addEvent')}</button></div>`);
+  $('#sheet').onclick = e => {
+    const a = e.target.closest('[data-act]'), r = e.target.closest('[data-ev]');
+    if (a && a.dataset.act === 'close') closeSheet();
+    else if (a && a.dataset.act === 'add') eventForm(null, n);
+    else if (r) eventForm(E.find(x => x.id === r.dataset.ev));
+  };
+}
+
+/* date picker (day / month / year selects in any calendar) */
+const YR = {en:[1900,2100],bn:[1300,1510],hj:[1320,1530]};
+function fillPicker(ids, cal, c){
+  const [dS, mS, yS] = ids.map(i => document.getElementById(i));
+  const max = cal === 'en' ? 31 : cal === 'bn' ? 31 : 30;
+  dS.innerHTML = Array.from({length:max}, (_, i) => `<option value="${i+1}">${D(i+1)}</option>`).join('');
+  mS.innerHTML = Array.from({length:12}, (_, i) => `<option value="${i+1}">${C.monthName(cal, i+1, L())}</option>`).join('');
+  let ys = ''; for (let y = YR[cal][0]; y <= YR[cal][1]; y++) ys += `<option value="${y}">${D(y)}</option>`; yS.innerHTML = ys;
+  dS.value = c.d; mS.value = c.m; yS.value = c.y;
+}
+const readPicker = ids => ids.map(i => +document.getElementById(i).value);
+
+function eventForm(ev, n){
+  const isNew = !ev;
+  ev = ev ? Object.assign({}, ev) : (() => { const c = C.toCal('en', n); return {id: 'e' + Date.now().toString(36), title:'', cal:'en', y:c.y, m:c.m, d:c.d, repeat:'yearly', color:EV_COLORS[0]}; })();
+  openSheet(`<h3>${t(isNew ? 'addEvent' : 'editEvent')}</h3>
+    <span class="lab">${t('evTitle')}</span><input type="text" id="fT" maxlength="60" placeholder="${t('evTitlePh')}" value="${esc(ev.title)}">
+    <span class="lab">${t('evCal')}</span><div class="seg" id="fCal">${['en','bn','hj'].map(c => `<button data-c="${c}" class="${c===ev.cal?'on':''}">${calName(c)}</button>`).join('')}</div>
+    <span class="lab">${t('evDate')}</span><div class="row3"><select id="fD"></select><select id="fM"></select><select id="fY"></select></div>
+    <p class="muted" id="fHint" style="font-size:13.5px;margin:8px 2px 0"></p>
+    <span class="lab">${t('repeat')}</span><div class="seg" id="fR">${[['none','rNone'],['yearly','rYear'],['monthly','rMonth']].map(([v,k]) => `<button data-r="${v}" class="${v===ev.repeat?'on':''}">${t(k)}</button>`).join('')}</div>
+    <span class="lab">${t('color')}</span><div class="colors" id="fC">${EV_COLORS.map(c => `<button data-c="${c}" style="background:${c}" class="${c===ev.color?'on':''}"></button>`).join('')}</div>
+    <div class="btns">${isNew ? `<button class="btn ghost" data-act="cancel">${t('cancel')}</button>` : `<button class="btn ghost" data-act="del" style="color:var(--fri)">${t('del')}</button>`}<button class="btn" data-act="save">${t('save')}</button></div>`);
+  const ids = ['fD','fM','fY'];
+  const hint = () => {
+    const [d, m, y] = readPicker(ids), nn = C.fromCal(ev.cal, y, m, d);
+    const valid = nn != null && (() => { const c = C.toCal(ev.cal, nn); return c.d === d && c.m === m && c.y === y; })();
+    $('#fHint').textContent = valid ? ['en','bn','hj'].filter(c => c !== ev.cal).map(c => fmt(c, nn)).join(' · ') + ' · ' + wk(nn) : t('noDate');
+    return valid ? nn : null;
+  };
+  fillPicker(ids, ev.cal, ev); hint();
+  ids.forEach(i => document.getElementById(i).onchange = hint);
+  $('#sheet').onclick = e => {
+    const c = e.target.closest('#fCal button'), r = e.target.closest('#fR button'), col = e.target.closest('#fC button'), a = e.target.closest('[data-act]');
+    if (c) { const [d, m, y] = readPicker(ids); const nn = C.fromCal(ev.cal, y, m, d) ?? C.todayNum(); ev.cal = c.dataset.c; const cc = C.toCal(ev.cal, nn); fillPicker(ids, ev.cal, cc); document.querySelectorAll('#fCal button').forEach(b => b.classList.toggle('on', b === c)); hint(); }
+    if (r) { ev.repeat = r.dataset.r; document.querySelectorAll('#fR button').forEach(b => b.classList.toggle('on', b === r)); }
+    if (col) { ev.color = col.dataset.c; document.querySelectorAll('#fC button').forEach(b => b.classList.toggle('on', b === col)); }
+    if (!a) return;
+    if (a.dataset.act === 'cancel') return closeSheet();
+    if (a.dataset.act === 'del') { if (confirm(t('delQ'))) { E = E.filter(x => x.id !== ev.id); done(t('deleted')); } return; }
+    ev.title = $('#fT').value.trim();
+    if (!ev.title) return toast(t('needTitle'));
+    if (hint() == null) return toast(t('noDate'));
+    [ev.d, ev.m, ev.y] = readPicker(ids);
+    const i = E.findIndex(x => x.id === ev.id); if (i >= 0) E[i] = ev; else E.push(ev);
+    done(t('saved'));
+  };
+  function done(msg){ resetCache(); saveAll(); closeSheet(); render(); toast(msg); }
+}
+
+/* ---------- convert ---------- */
+let cCal = 'bn';
+function renderConv(keep){
+  $('#cSeg').innerHTML = ['en','bn','hj'].map(c => `<button data-c="${c}" class="${c===cCal?'on':''}">${calName(c)}</button>`).join('');
+  if (!keep) { fillPicker(['cD','cM','cY'], cCal, C.toCal(cCal, C.todayNum())); fillPicker(['dD','dM','dY'], cCal, C.toCal(cCal, C.todayNum())); }
+  convOut();
+}
+function pickNum(ids, cal){
+  const [d, m, y] = readPicker(ids), n = C.fromCal(cal, y, m, d);
+  if (n == null) return null; const c = C.toCal(cal, n); return c.d === d && c.m === m && c.y === y ? n : null;
+}
+function convOut(){
+  const n = pickNum(['cD','cM','cY'], cCal);
+  if (n == null) { $('#cOut').innerHTML = `<div class="empty">${t('noDate')}</div>`; $('#dOut').textContent = ''; return; }
+  const b = C.toBangla(n);
+  $('#cOut').innerHTML = `<span class="lab">${t('result')}</span>
+   <div class="res"><i style="background:var(--en)"></i><div><b>${fmt('en', n, {era:true})}</b><small>${t('calEnL')}</small></div></div>
+   <div class="res"><i style="background:var(--bn)"></i><div><b>${fmt('bn', n, {era:true})}</b><small>${t('calBnL')} · ${C.SEASON[L()][C.season(b.m)]}</small></div></div>
+   <div class="res"><i style="background:var(--hj)"></i><div><b>${fmt('hj', n, {era:true})}</b><small>${t('calHjL')}</small></div><span class="ar">${fmtAr(n)}</span></div>
+   <div class="res"><i style="background:var(--soft)"></i><div><b>${wk(n)}</b><small>${t('weekday')}</small></div></div>`;
+  const n2 = pickNum(['dD','dM','dY'], cCal);
+  if (n2 == null) { $('#dOut').textContent = t('noDate'); return; }
+  const diff = n2 - n, a = C.fromDayNum(Math.min(n, n2)), z = C.fromDayNum(Math.max(n, n2));
+  let y = z.y - a.y, m = z.m - a.m, d = z.d - a.d;
+  if (d < 0) { m--; d += new Date(Date.UTC(z.y, z.m - 1, 0)).getUTCDate(); }
+  if (m < 0) { y--; m += 12; }
+  $('#dOut').textContent = diff === 0 ? t('inDays')(0) : t('diff')(diff, y, m, d);
+}
+$('#cSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const n = pickNum(['cD','cM','cY'], cCal) ?? C.todayNum(), n2 = pickNum(['dD','dM','dY'], cCal) ?? C.todayNum();
+  cCal = b.dataset.c; renderConv(true);
+  fillPicker(['cD','cM','cY'], cCal, C.toCal(cCal, n)); fillPicker(['dD','dM','dY'], cCal, C.toCal(cCal, n2)); convOut();
+};
+['cD','cM','cY','dD','dM','dY'].forEach(i => document.getElementById(i).onchange = convOut);
+$('#cToday').onclick = () => { fillPicker(['cD','cM','cY'], cCal, C.toCal(cCal, C.todayNum())); convOut(); };
+$('#cShow').onclick = () => { const n = pickNum(['cD','cM','cY'], cCal); if (n == null) return; mAnchor = mSel = n; S.monthCal = cCal; go('month'); };
+
+/* ---------- events tab ---------- */
+function renderEvents(){
+  const today = C.todayNum();
+  const mine = E.map(ev => { let next = null; for (let n = today; n < today + 800; n++) if (occurs(ev, n)) { next = n; break; } return {ev, next}; })
+    .sort((a, b) => (a.next ?? 1e9) - (b.next ?? 1e9));
+  $('#evMine').innerHTML = mine.length ? mine.map(({ev, next}) => `<div class="ev" data-ev="${ev.id}"><span class="sw" style="background:${ev.color}"></span><div><b>${esc(ev.title)}</b><small>${C.format(ev.cal, ev, L())} · ${calName(ev.cal)} · ${t(ev.repeat === 'yearly' ? 'rYear' : ev.repeat === 'monthly' ? 'rMonth' : 'rNone')}</small></div>${next != null ? `<span class="when">${t('inDays')(next - today)}</span>` : ''}</div>`).join('') : `<div class="empty">${t('noMine')}</div>`;
+  $('#evUp').innerHTML = upcomingHtml(today, 60, 30);
+}
+$('#addEv').onclick = () => eventForm(null, C.todayNum());
+document.addEventListener('click', e => {
+  const r = e.target.closest('#tab-events [data-ev], #tab-today [data-ev], #mList [data-ev]');
+  if (r) eventForm(E.find(x => x.id === r.dataset.ev));
+});
+
+/* ---------- widgets ---------- */
+const WT = [['today','wToday','wToday'],['month','wMonth','wMonth'],['strip','wStrip','wStrip']];
+const WSIZES = {today:[['2×2',110,110],['4×2',250,115],['5×2',320,115]], month:[['4×3',250,200],['4×4',250,260],['5×4',320,260]], strip:[['4×1',250,56],['5×1',320,56],['4×2',250,110]]};
+let wType = 'today', wSize = {today:1, month:1, strip:0};
+const lum = hex => { const h = hex.slice(1), r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16); return (0.299*r + 0.587*g + 0.114*b) / 255; };
+function wCtx(st){ return {st: Object.assign({}, st, {onAccent: lum(st.accent) > 0.62 ? '#1B2430' : '#FFFFFF'}), lang: L(), weekStart: S.weekStart, today: C.todayNum(), eventsOn}; }
+function renderWidgets(){
+  const st = S.widgets[wType];
+  $('#wTypes').innerHTML = WT.map(([k, lab, ic]) => `<button data-w="${k}" class="${k===wType?'on':''}">${ICON[ic]}<span>${t(lab)}</span></button>`).join('');
+  $('#wSizes').innerHTML = WSIZES[wType].map(([l], i) => `<button data-s="${i}" class="${i===wSize[wType]?'on':''}">${D(l)}</button>`).join('');
+  $('#wThemes').innerHTML = Object.entries(THEMES).map(([k, v]) => `<button data-th="${k}" class="${st.theme===k?'on':''}" style="background:${v.bg};color:${v.fg};${k==='light'?'border-color:var(--line)':''}">${t('th' + k[0].toUpperCase() + k.slice(1))}</button>`).join('');
+  $('#wAccents').innerHTML = ACCENTS.map(c => `<button data-c="${c}" style="background:${c}" class="${st.accent===c?'on':''}"></button>`).join('');
+  $('#wOp').value = st.opacity; $('#wOpV').textContent = D(st.opacity) + '%'; $('#wRad').value = st.radius;
+  $('#wPrim').innerHTML = ['en','bn','hj'].map(c => `<button data-c="${c}" class="${c===st.primary?'on':''}">${calName(c)}</button>`).join('');
+  $('#wShEn').checked = st.show.en; $('#wShBn').checked = st.show.bn; $('#wShHj').checked = st.show.hj;
+  ['en','bn','hj'].forEach(c => { const el = $('#wSh' + c[0].toUpperCase() + c[1]); el.disabled = c === st.primary; if (c === st.primary) el.checked = true; });
+  $('#wAr').checked = st.hijriAr; $('#wEv').checked = st.events;
+  $('#wNote').textContent = NATIVE ? t('wNoteApp') : t('wNoteWeb');
+  drawPreview();
+}
+function drawPreview(){
+  const st = S.widgets[wType], [, w, h] = WSIZES[wType][wSize[wType]];
+  const box = $('#wStage').clientWidth - 28, scale = Math.min(1.25, box / w);
+  const cv = $('#wCanvas');
+  WidgetDraw.draw(cv, wType, w, h, wCtx(st), 2 * scale);
+  cv.style.width = (w * scale) + 'px'; cv.style.height = (h * scale) + 'px';
+}
+function wChange(fn){ fn(S.widgets[wType]); saveAll(); renderWidgets(); }
+$('#wTypes').onclick = e => { const b = e.target.closest('button'); if (b) { wType = b.dataset.w; renderWidgets(); } };
+$('#wSizes').onclick = e => { const b = e.target.closest('button'); if (b) { wSize[wType] = +b.dataset.s; renderWidgets(); } };
+$('#wThemes').onclick = e => { const b = e.target.closest('button'); if (b) wChange(st => Object.assign(st, THEMES[b.dataset.th], {theme: b.dataset.th})); };
+$('#wAccents').onclick = e => { const b = e.target.closest('button'); if (b) wChange(st => st.accent = b.dataset.c); };
+$('#wOp').oninput = e => { S.widgets[wType].opacity = +e.target.value; $('#wOpV').textContent = D(e.target.value) + '%'; drawPreview(); };
+$('#wOp').onchange = () => saveAll();
+$('#wRad').oninput = e => { S.widgets[wType].radius = +e.target.value; drawPreview(); };
+$('#wRad').onchange = () => saveAll();
+$('#wPrim').onclick = e => { const b = e.target.closest('button'); if (b) wChange(st => st.primary = b.dataset.c); };
+[['#wShEn','en'],['#wShBn','bn'],['#wShHj','hj']].forEach(([id, c]) => $(id).onchange = e => wChange(st => st.show[c] = e.target.checked));
+$('#wAr').onchange = e => wChange(st => st.hijriAr = e.target.checked);
+$('#wEv').onchange = e => wChange(st => st.events = e.target.checked);
+$('#wPin').onclick = async () => {
+  if (!NATIVE) return toast(t('pinWeb'));
+  saveAll();
+  try { const r = await NATIVE.pin({type: wType}); toast(r && r.supported ? t('pinOk') : t('pinNo')); } catch (e) { toast(t('pinNo')); }
+};
+
+/* ---------- settings ---------- */
+function settingsSheet(){
+  const seg = (id, opts, val) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${l}</button>`).join('')}</div>`;
+  openSheet(`<h3>${t('settings')}</h3>
+   <span class="lab">${t('lang')}</span>${seg('sLang', [['bn','বাংলা'],['en','English']], S.lang)}
+   <span class="lab">${t('appTheme')}</span>${seg('sTheme', [['auto',t('auto')],['light',t('light')],['dark',t('dark')]], S.theme)}
+   <span class="lab">${t('weekStart')}</span>${seg('sWeek', [[6,C.WEEK[L()][6]],[0,C.WEEK[L()][0]],[1,C.WEEK[L()][1]]], S.weekStart)}
+   <span class="lab">${t('hAdj')}</span>${seg('sAdj', [-2,-1,0,1,2].map(a => [a, a === 0 ? D(0) : (a > 0 ? '+' : '−') + D(Math.abs(a))]), S.hijriAdj)}
+   <p class="muted" style="font-size:13.5px;margin:8px 2px 0"><b id="sAdjV">${t('hAdjV')(S.hijriAdj)}</b> → ${fmt('hj', C.todayNum())}. ${t('hAdjD')}</p>
+   <label class="check" style="margin-top:6px"><input type="checkbox" id="sHol" ${S.holidays?'checked':''}><span><b>${t('showHol')}</b><small>${t('showHolD')}</small></span></label>
+   <span class="lab">${t('devBy')}</span>
+   <div class="dev">
+    <a class="devrow" href="https://www.qrplanet.com/hrcard" rel="noopener"><svg class="hr" viewBox="0 0 1000 1000" role="img" aria-label="HR"><circle cx="500" cy="500" r="500" fill="#16171a"/><g transform="translate(110 110) scale(.78)"><polygon fill="#1C7CED" points="453.2,41 453.2,656 150.2,656 150.2,344"/><polygon fill="#F2F2F2" points="546.8,959 546.8,344 849.8,344 849.8,656"/></g></svg><span><b>${t('devName')}</b><small>qrplanet.com/hrcard</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="devrow" href="https://www.facebook.com/NotionStudioBD" rel="noopener"><svg class="ns" viewBox="8 8 104 104" role="img" aria-label="Notion Studio"><rect x="8" y="8" width="104" height="104" rx="26" fill="#0F172A"/><text x="60" y="80" text-anchor="middle" font-family="Poppins,Outfit,Arial,sans-serif" font-weight="700" font-size="58" fill="#FAF7F2">NS</text><circle cx="97" cy="23" r="7" fill="#F5A524"/></svg><span><b>${t('service')} Notion Studio</b><small>Create. Build. Learn.</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <p class="ver">${t('ver')}</p>
+   </div>
+   <div class="btns"><button class="btn" data-act="close">${t('close')}</button></div>`);
+  $('#sheet').onclick = e => {
+    const b = e.target.closest('.seg button'), a = e.target.closest('[data-act]');
+    if (a) return closeSheet();
+    if (!b) return;
+    const id = b.parentElement.id, v = b.dataset.v;
+    if (id === 'sLang') S.lang = v;
+    if (id === 'sTheme') S.theme = v;
+    if (id === 'sWeek') S.weekStart = +v;
+    if (id === 'sAdj') { S.hijriAdj = +v; C.setHijriAdj(S.hijriAdj); }
+    resetCache(); saveAll(); applyTheme(); applyText(); render(); settingsSheet();
+  };
+  $('#sHol').onchange = e => { S.holidays = e.target.checked; resetCache(); saveAll(); render(); };
+}
+$('#setBtn').onclick = settingsSheet;
+$('#themeBtn').onclick = () => { S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveAll(); applyTheme(); render(); };
+
+function applyTheme(){
+  const dark = S.theme === 'dark' || (S.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.theme === 'auto') applyTheme(); });
+function applyText(){
+  document.documentElement.lang = L();
+  document.title = t('appName');
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+  const n = C.todayNum();
+  $('#hdrDate').textContent = `${wk(n)} · ${fmt('bn', n, {noYear:true})} · ${fmt('hj', n, {noYear:true})}`;
+}
+function render(){
+  if (TAB === 'today') renderToday();
+  else if (TAB === 'month') renderMonth();
+  else if (TAB === 'conv') renderConv();
+  else if (TAB === 'events') renderEvents();
+  else if (TAB === 'widgets') renderWidgets();
+}
+
+/* new day while the app is open */
+let lastDay = C.todayNum();
+setInterval(() => { if (C.todayNum() !== lastDay) { lastDay = C.todayNum(); resetCache(); applyText(); render(); } }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && C.todayNum() !== lastDay) { lastDay = C.todayNum(); mAnchor = lastDay; resetCache(); applyText(); render(); } });
+
+(async function init(){
+  try {
+    const Cap = window.Capacitor;
+    if (Cap && Cap.isNativePlatform && Cap.isNativePlatform()) NATIVE = Cap.registerPlugin ? Cap.registerPlugin('WidgetBridge') : Cap.Plugins.WidgetBridge;
+  } catch (e) { NATIVE = null; }
+  applyTheme(); applyText(); drawTabs(); render();
+  pushNative();
+  try { await document.fonts.ready; await Promise.all(['400','600','700'].map(w => document.fonts.load(w + ' 16px "Hind Siliguri"'))); await document.fonts.load('16px BnDigits', '০১২'); await document.fonts.load('16px "Amiri Cal"', 'رجب'); } catch (e) {}
+  if (TAB === 'widgets') drawPreview();
+  // deep link from a widget: ?tab=month
+  const q = new URLSearchParams(location.search).get('tab'); if (q && TABS.includes(q)) go(q);
+})();
+window.addEventListener('resize', () => { if (TAB === 'widgets') drawPreview(); });
+</script>
+</body>
+</html>
