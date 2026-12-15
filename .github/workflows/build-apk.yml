@@ -14,9 +14,25 @@ jobs:
         with: { node-version: '24' }
       - run: npm ci
       - run: npm run sync
+      - name: Unlock the signing key
+        working-directory: android/app
+        env:
+          TARIKH_KEY_PASSWORD: ${{ secrets.TARIKH_KEY_PASSWORD }}
+        run: |
+          if [ -n "$TARIKH_KEY_PASSWORD" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in tarikh.keystore.enc -out tarikh.keystore -pass env:TARIKH_KEY_PASSWORD
+            echo "Signing with the Tarikh key"
+          else
+            echo "::warning::TARIKH_KEY_PASSWORD secret is not set; the APK is signed with a temporary key and won't install over earlier versions"
+          fi
       - name: Build debug APK
         working-directory: android
+        env:
+          TARIKH_KEY_PASSWORD: ${{ secrets.TARIKH_KEY_PASSWORD }}
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Remove the unlocked key
+        if: always()
+        run: rm -f android/app/tarikh.keystore
       - uses: actions/upload-artifact@v4
         with:
           name: tarikh-debug

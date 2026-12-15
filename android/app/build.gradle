@@ -22,6 +22,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Fixed signing key, so each new APK installs over the previous one.
+    // The key is kept encrypted in the repo (tarikh.keystore.enc); GitHub Actions unlocks it with
+    // the TARIKH_KEY_PASSWORD secret. Without the secret the normal debug key is used.
+    def keyPass = System.getenv('TARIKH_KEY_PASSWORD')
+    def keyFile = file('tarikh.keystore')
+    signingConfigs {
+        tarikh {
+            storeFile keyFile
+            storePassword keyPass
+            keyAlias 'tarikh'
+            keyPassword keyPass
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
@@ -30,6 +43,7 @@ android {
         }
         // the APK built on GitHub is the debug build: shrink it too
         debug {
+            if (keyPass && keyFile.exists()) signingConfig signingConfigs.tarikh
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
