@@ -320,13 +320,13 @@ const TX = {
   settings:'সেটিংস',lang:'অ্যাপের ভাষা',appTheme:'অ্যাপের থিম',light:'আলো',dark:'অন্ধকার',auto:'ফোনের মতো',
   weekStart:'সপ্তাহ শুরু',hAdj:'হিজরি তারিখ সমন্বয়',hAdjD:'বাংলাদেশে সাধারণত সৌদি আরবের এক দিন পরে মাস শুরু হয়। চাঁদ দেখার ঘোষণা অনুযায়ী এক দিন আগে-পিছে করুন।',
   hAdjV:a=>a===0?'উম্মুল কুরা (সৌদি)':(a>0?'+':'−')+D(Math.abs(a))+' দিন',showHol:'দিবস ও ধর্মীয় দিন দেখান',showHolD:'জাতীয় দিবস, পহেলা বৈশাখ, ঈদ ইত্যাদি',
-  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.৩',close:'বন্ধ করুন',
+  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.৪',close:'বন্ধ করুন',
   eraEn:'খ্রিস্টাব্দ',eraBn:'বঙ্গাব্দ',eraHj:'হিজরি',
-  myEv:'আমার ইভেন্ট',holList:'ছুটির তালিকা',hGov:'সরকারি',hOpt:'ঐচ্ছিক',hAll:'সব',tG:'সাধারণ ছুটি',tE:'নির্বাহী আদেশে',tO:'ঐচ্ছিক',
+  myEv:'আমার ইভেন্ট',holList:'ছুটির তালিকা',hGov:'সরকারি',hOpt:'ঐচ্ছিক',hAll:'সব',tG:'সাধারণ ছুটি',tE:'নির্বাহী আদেশে',tO:'ঐচ্ছিক',tP:'সরকারি ছুটি',hGoogle:y=>`${D(y)} সালের তালিকা Google-এর বাংলাদেশ ছুটির ক্যালেন্ডার থেকে নিজে থেকে নেওয়া। সাধারণ আর নির্বাহী আদেশের ছুটি আলাদা করা নেই, ঐচ্ছিক ছুটিও নেই।`,
   rel:{muslim:'মুসলিম',hindu:'হিন্দু',christian:'খ্রিস্টান',buddhist:'বৌদ্ধ',ethnic:'ক্ষুদ্র নৃ-গোষ্ঠী'},moon:'চাঁদ দেখা সাপেক্ষে',weekendTag:'সাপ্তাহিক ছুটির দিন',
   hTotal:'মোট সরকারি ছুটি',hGen:'সাধারণ',hExec:'নির্বাহী আদেশে',hWeek:'শুক্র-শনিবারে',days:n=>D(n)+' দিন',
   hSrc:'সূত্র: জনপ্রশাসন মন্ত্রণালয়ের প্রজ্ঞাপন। চাঁদের উপর নির্ভরশীল ছুটি বাংলাদেশে চাঁদ দেখা অনুযায়ী নিজে থেকে সরে যায়।',
-  hEst:y=>`${D(y)} সালের সরকারি তালিকা এখনো প্রকাশ হয়নি। আগের বছরের নিয়ম অনুযায়ী সম্ভাব্য ছুটি দেখানো হচ্ছে; পূজা, পূর্ণিমা ও ঐচ্ছিক ছুটি তালিকা প্রকাশের পর যোগ হবে।`,
+  hEst:y=>`${D(y)} সালের সরকারি তালিকা এখনো পাওয়া যায়নি। আগের বছরের নিয়ম অনুযায়ী সম্ভাব্য ছুটি দেখানো হচ্ছে। তালিকা প্রকাশ হলে ইন্টারনেট থেকে নিজে থেকেই যোগ হবে।`,
   hPartial:y=>`${D(y)} সালের বাকি ছুটিগুলো দেখানো হচ্ছে।`,
   nextHol:'পরের সরকারি ছুটি',inARow:n=>`টানা ${D(n)} দিন ছুটি (শুক্র-শনিসহ)`,showOpt:'ঐচ্ছিক ছুটিও ক্যালেন্ডারে দেখান',showOptD:'সব ধর্মের ঐচ্ছিক ছুটি মাসের পাতায় দেখাবে',
   online:'ইন্টারনেট থেকে হালনাগাদ',hAuto:'বাংলাদেশের চাঁদ দেখার ঘোষণা অনুযায়ী',hAutoD:'ইন্টারনেট থাকলে অ্যাপ নিজেই খবরে জাতীয় চাঁদ দেখা কমিটির ঘোষণা খুঁজে নেয় (অন্তত দুটি সংবাদমাধ্যম মিললে), না থাকলে শেষ জানা তথ্য আর ফোনের হিসাব দিয়ে চলে।',
@@ -357,13 +357,13 @@ const TX = {
   settings:'Settings',lang:'App language',appTheme:'App theme',light:'Light',dark:'Dark',auto:'Like phone',
   weekStart:'Week starts on',hAdj:'Hijri date adjustment',hAdjD:'In Bangladesh months usually start a day after Saudi Arabia. Move a day either way to match the moon-sighting announcement.',
   hAdjV:a=>a===0?'Umm al-Qura (Saudi)':(a>0?'+':'−')+Math.abs(a)+(Math.abs(a)===1?' day':' days'),showHol:'Show national & religious days',showHolD:'National days, Pohela Boishakh, Eid and more',
-  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.3',close:'Close',
+  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.4',close:'Close',
   eraEn:'AD',eraBn:'BS',eraHj:'AH',
-  myEv:'My events',holList:'Holidays',hGov:'Government',hOpt:'Optional',hAll:'All',tG:'Public holiday',tE:'Executive order',tO:'Optional',
+  myEv:'My events',holList:'Holidays',hGov:'Government',hOpt:'Optional',hAll:'All',tG:'Public holiday',tE:'Executive order',tO:'Optional',tP:'Government holiday',hGoogle:y=>`The ${y} list was picked up automatically from Google's Bangladesh holiday calendar. It doesn't separate public and executive-order days and has no optional holidays.`,
   rel:{muslim:'Muslim',hindu:'Hindu',christian:'Christian',buddhist:'Buddhist',ethnic:'Ethnic groups'},moon:'Subject to moon sighting',weekendTag:'Weekend',
   hTotal:'Government holidays',hGen:'Public',hExec:'Executive',hWeek:'On Fri/Sat',days:n=>n+(n===1?' day':' days'),
   hSrc:"Source: Ministry of Public Administration notice. Holidays that depend on the moon move with Bangladesh's moon sighting automatically.",
-  hEst:y=>`The official ${y} list is not out yet. Likely holidays by the usual rules are shown; pujas, purnimas and optional holidays will come with the official list.`,
+  hEst:y=>`The official ${y} list hasn't reached the app yet. Likely holidays by the usual rules are shown; the official list is added automatically from the internet once it's published.`,
   hPartial:y=>`Remaining holidays of ${y}.`,
   nextHol:'Next government holiday',inARow:n=>`${n} days off in a row (with Fri/Sat)`,showOpt:'Show optional holidays in the calendar',showOptD:'Optional holidays of all religions on the month page',
   online:'Update from the internet',hAuto:"Follow Bangladesh's moon sighting",hAutoD:"With internet the app finds the National Moon Sighting Committee's announcements in the news by itself (when at least two outlets agree); offline it uses the last known data and the phone's own calculation.",
@@ -498,7 +498,7 @@ function renderToday(){
   const nhEl = $('#nextHol'); if (nhEl) nhEl.onclick = () => { evMode = 'hol'; hYear = null; go('events'); };
 }
 function evRow(e, n, noWhen, delta){
-  const sub = e.hol ? `${e.gov ? t({g:'tG',e:'tE',o:'tO'}[e.gov]) + (e.rel ? ' · ' + t('rel')[e.rel] : '') : t('holiday')}${e.approx ? ' · ' + t('approx') : ''}` :
+  const sub = e.hol ? `${e.gov ? t({g:'tG',e:'tE',o:'tO',p:'tP'}[e.gov]) + (e.rel ? ' · ' + t('rel')[e.rel] : '') : t('holiday')}${e.approx ? ' · ' + t('approx') : ''}` :
     `${fmt(e.ev.cal, n)}${e.ev.repeat !== 'none' ? ' · ' + t(e.ev.repeat === 'yearly' ? 'rYear' : 'rMonth') : ''}`;
   return `<div class="ev" ${e.ev ? `data-ev="${e.ev.id}"` : ''}><span class="sw" style="background:${e.color}"></span><div><b>${esc(e.title)}</b><small>${esc(sub)}</small></div>${noWhen ? '' : `<span class="when">${t('inDays')(delta)}<br>${D(C.fromDayNum(n).d)} ${C.monthName('en', C.fromDayNum(n).m, L())}</span>`}</div>`;
 }
@@ -685,19 +685,19 @@ function renderHolidays(){
   const off = new Set(pubs.map(e => e.day));
   const nG = pubs.filter(e => e.t === 'g').length, nE = pubs.filter(e => e.t === 'e').length;
   const nW = pubs.filter(e => [5,6].includes(C.fromDayNum(e.day).w)).length;
-  const est = all.length && all[0].est, partial = !est && !Holidays.official(hYear);
+  const src = Holidays.source(hYear), est = src === 'est', google = src === 'google', partial = src === 'gov' && !Holidays.official(hYear);
   let h = `<div class="seg" id="hYears">${years.map(y => `<button data-y="${y}" class="${y===hYear?'on':''}">${D(y)}</button>`).join('')}</div>
    <div class="card" style="margin-top:12px">
     ${partial ? `<p class="muted" style="margin:0;font-size:14px">${t('hPartial')(hYear)}</p>` : `<span class="lab">${t('hTotal')}: ${t('days')(pubs.length)}</span>
-    <div class="stats"><div><b>${D(nG)}</b><small>${t('hGen')}</small></div><div><b>${D(nE)}</b><small>${t('hExec')}</small></div><div><b>${D(nW)}</b><small>${t('hWeek')}</small></div></div>`}
-    ${est ? `<p class="note">${t('hEst')(hYear)}</p>` : `<p class="muted" style="font-size:13px;margin:10px 2px 0">${t('hSrc')}</p>`}
+    <div class="stats">${google ? '' : `<div><b>${D(nG)}</b><small>${t('hGen')}</small></div><div><b>${D(nE)}</b><small>${t('hExec')}</small></div>`}<div><b>${D(nW)}</b><small>${t('hWeek')}</small></div></div>`}
+    ${est ? `<p class="note">${t('hEst')(hYear)}</p>` : google ? `<p class="note">${t('hGoogle')(hYear)}</p>` : `<p class="muted" style="font-size:13px;margin:10px 2px 0">${t('hSrc')}</p>`}
    </div>
    <div class="seg" id="hFilt">${[['gov','hGov'],['o','hOpt'],['all','hAll']].map(([k, l]) => `<button data-f="${k}" class="${k===hFilter?'on':''}">${t(l)}</button>`).join('')}</div>`;
   let lastM = 0, body = '';
   rows.forEach(e => {
     const g = C.fromDayNum(e.day), w = g.w;
     if (g.m !== lastM) { if (lastM) body += '</div>'; body += `<div class="mgrp">${C.monthName('en', g.m, L())}</div><div class="card" style="padding:4px 12px;margin-bottom:6px">`; lastM = g.m; }
-    const tags = [`<span class="tag ${e.t}">${t({g:'tG',e:'tE',o:'tO'}[e.t])}${e.r ? ' · ' + t('rel')[e.r] : ''}</span>`];
+    const tags = [`<span class="tag ${e.t}">${t({g:'tG',e:'tE',o:'tO',p:'tP'}[e.t])}${e.r ? ' · ' + t('rel')[e.r] : ''}</span>`];
     if (e.hj || e.rule) tags.push(`<span class="tag">${t('moon')}</span>`);
     if (Holidays.isPublic(e) && (w === 5 || w === 6)) tags.push(`<span class="tag">${t('weekendTag')}</span>`);
     body += `<div class="hrow ${Holidays.isPublic(e)?'pub':''} ${e.day < today ? 'past' : ''}"><div class="hdate"><b>${D(g.d)}</b><small>${MON_S[L()][g.m-1]}</small></div>

@@ -84,6 +84,21 @@ public final class Sync {
             } finally { if (h != null) h.disconnect(); }
         }
 
+        // Google's Bangladesh holiday calendar: picks up a new year's list by itself (once a day)
+        if (force || System.currentTimeMillis() - p.getLong("gcalAt", 0) > 20 * 3600_000L) {
+            String en = get(GoogleHolidays.ICS_EN), bn = en == null ? null : get(GoogleHolidays.ICS_BN);
+            if (en != null) {
+                net = true;
+                java.util.Map<Integer, String> ys = GoogleHolidays.build(en, bn, java.time.LocalDate.now().getYear());
+                if (!ys.isEmpty()) {
+                    StringBuilder b = new StringBuilder("{");
+                    for (java.util.Map.Entry<Integer, String> y : ys.entrySet()) { if (b.length() > 1) b.append(','); b.append('"').append(y.getKey()).append("\":").append(y.getValue()); }
+                    p.edit().putString("holidaysGoogle", b.append('}').toString()).apply();
+                }
+                p.edit().putLong("gcalAt", System.currentTimeMillis()).apply();
+            }
+        }
+
         // Bangladesh moon-sighting news (Google News): learn new month starts by ourselves
         HttpURLConnection n = null;
         try {
@@ -158,10 +173,21 @@ public final class Sync {
         return p.getLong("clockOffset", 0);
     }
 
+    /** GET a URL as text, or null */
+    static String get(String u) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(u).openConnection();
+            c.setConnectTimeout(4000); c.setReadTimeout(6000);
+            return c.getResponseCode() == 200 ? read(c.getInputStream()) : null;
+        } catch (Exception e) { return null; }
+        finally { if (c != null) c.disconnect(); }
+    }
+
     static String read(InputStream in) throws java.io.IOException {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         byte[] buf = new byte[8192]; int n;
-        while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > 512 * 1024) break; }
+        while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > 1024 * 1024) break; }
         in.close();
         return b.toString("UTF-8");
     }

@@ -122,16 +122,34 @@ public final class Store {
         } catch (Exception e) { return file; }
     }
 
-    /** government holiday list: downloaded copy or the one built in, whichever is newer */
+    /** government holiday list: downloaded copy or the one built in (whichever is newer), plus years
+     *  the app found in Google's Bangladesh holiday calendar that the list does not have yet */
     static String holidaysJson(Context ctx) {
         String bundled = "{}";
         try (InputStream in = ctx.getAssets().open("public/data/holidays-bd.json")) { bundled = Sync.read(in); } catch (Exception ignored) {}
-        String saved = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("holidaysJson", null);
-        if (saved == null) return bundled;
+        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String saved = p.getString("holidaysJson", null), base = bundled;
+        if (saved != null) {
+            try {
+                String a = new JSONObject(saved).optString("updated", ""), b = new JSONObject(bundled).optString("updated", "");
+                if (a.compareTo(b) >= 0) base = saved;
+            } catch (Exception ignored) {}
+        }
         try {
-            String a = new JSONObject(saved).optString("updated", ""), b = new JSONObject(bundled).optString("updated", "");
-            return a.compareTo(b) >= 0 ? saved : bundled;
-        } catch (Exception e) { return bundled; }
+            JSONObject o = new JSONObject(base);
+            JSONObject years = o.optJSONObject("years");
+            if (years == null) { years = new JSONObject(); o.put("years", years); }
+            JSONObject partial = o.optJSONObject("partial");
+            JSONObject g = new JSONObject(p.getString("holidaysGoogle", "{}"));
+            JSONObject sources = new JSONObject();
+            for (java.util.Iterator<String> it = g.keys(); it.hasNext(); ) {
+                String y = it.next();
+                boolean have = years.optJSONArray(y) != null && (partial == null || !partial.optBoolean(y, false));
+                if (!have) { years.put(y, g.getJSONArray(y)); sources.put(y, "google"); if (partial != null) partial.remove(y); }
+            }
+            o.put("sources", sources);
+            return o.toString();
+        } catch (Exception e) { return base; }
     }
 
     /** true if day n is a government holiday (public or executive order) */

@@ -83,8 +83,9 @@
     return rows;
   }
   function official(Y) { return !!data.years[String(Y)] && !(data.partial && data.partial[String(Y)]); }
+  function source(Y) { return data.years[String(Y)] ? ((data.sources && data.sources[String(Y)]) || 'gov') : 'est'; }
   function on(n) { var Y = C.fromDayNum(n).y; return list(Y).filter(function (e) { return e.day === n; }); }
-  function isPublic(e) { return e.t === 'g' || e.t === 'e'; }
+  function isPublic(e) { return e.t === 'g' || e.t === 'e' || e.t === 'p'; }
 
-  root.Holidays = { load: load, list: list, on: on, official: official, isPublic: isPublic, years: function () { return Object.keys(data.years); }, updated: function () { return data.updated || ''; } };
+  root.Holidays = { load: load, list: list, on: on, official: official, source: source, isPublic: isPublic, years: function () { return Object.keys(data.years); }, updated: function () { return data.updated || ''; } };
 })(typeof window !== 'undefined' ? window : globalThis);
