@@ -231,7 +231,7 @@ public final class WidgetRenderer {
             boolean isToday = n == today;
             if (isToday) kit.rrect(x + 1.5f, y + 1.5f, cw - 3, ch - 3, 7, st.accent);
             float mainY = showSec ? y + ch * 0.44f : y + ch * 0.62f;
-            int mc = isToday ? st.onAccent : (wkd == 5 ? FRI : st.fg);
+            int mc = isToday ? st.onAccent : (wkd == 5 || s.isHoliday(n) ? FRI : st.fg);
             kit.text(num(d + 1, P), cx, mainY, mainSize, mc, isToday ? 700 : 600, 1);
             if (showSec) {
                 String[] ts = new String[secs.size()]; float tw = 0, gap = 4;

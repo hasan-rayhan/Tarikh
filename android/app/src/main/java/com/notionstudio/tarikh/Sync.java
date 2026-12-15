@@ -61,6 +61,29 @@ public final class Sync {
             } finally { if (c != null) c.disconnect(); }
             if (gotData) break;
         }
+        // government holiday list (a new year's list is added to the repo when it is published)
+        for (String u : new String[]{
+                "https://raw.githubusercontent.com/hasan-rayhan/Tarikh/main/www/data/holidays-bd.json",
+                "https://cdn.jsdelivr.net/gh/hasan-rayhan/Tarikh@main/www/data/holidays-bd.json"}) {
+            HttpURLConnection h = null;
+            try {
+                h = (HttpURLConnection) new URL(u).openConnection();
+                h.setConnectTimeout(4000); h.setReadTimeout(4000);
+                if (h.getResponseCode() == 200) {
+                    net = true;
+                    String body = read(h.getInputStream());
+                    JSONObject o = new JSONObject(body);
+                    if (o.optJSONObject("years") != null) {
+                        String curUpd = "";
+                        try { curUpd = new JSONObject(Store.holidaysJson(ctx)).optString("updated", ""); } catch (Exception ignored) {}
+                        if (o.optString("updated", "").compareTo(curUpd) >= 0) p.edit().putString("holidaysJson", body).apply();
+                        break;
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally { if (h != null) h.disconnect(); }
+        }
+
         // Bangladesh moon-sighting news (Google News): learn new month starts by ourselves
         HttpURLConnection n = null;
         try {

@@ -167,7 +167,7 @@
       var isToday = n === ctx.today;
       if (isToday) kit.rrect(x + 1.5, y + 1.5, cw - 3, ch - 3, 7, st.accent);
       var mainY = showSec ? y + ch * 0.44 : y + ch * 0.62;
-      var mc = isToday ? st.onAccent : (wkd === 5 ? FRI : st.fg);
+      var mc = isToday ? st.onAccent : (wkd === 5 || (ctx.isHoliday && ctx.isHoliday(n)) ? FRI : st.fg);
       kit.text(num(d + 1, ctx, P), cx, mainY, mainSize, mc, isToday ? 700 : 600, 'center');
       if (showSec) {
         var parts = secs.map(function (cal) { return { t: num(C.toCal(cal, n).d, ctx, cal), c: isToday ? hexA(st.onAccent, 0.85) : CC[cal] }; });

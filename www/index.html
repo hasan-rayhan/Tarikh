@@ -79,7 +79,28 @@ main{padding:14px 14px 0}
 .cell .m{font-size:19px;font-weight:600;line-height:1.2}
 .cell .s{display:flex;gap:4px;font-size:10.5px;font-weight:600;line-height:1.3}
 .cell .s .x{white-space:nowrap}
-.cell.f .m{color:var(--fri)}
+.cell.f .m,.cell.hd .m{color:var(--fri)}
+.hrow{display:flex;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:flex-start}
+.hrow:last-child{border-bottom:0}
+.hrow.past{opacity:.45}
+.hdate{width:50px;flex:none;text-align:center;border-radius:12px;background:var(--pane);padding:5px 0 4px;line-height:1.1}
+.hdate b{display:block;font-size:20px}
+.hdate small{font-size:11.5px;color:var(--soft);font-weight:600}
+.hrow.pub .hdate{background:rgba(229,72,77,.12)}
+.hrow.pub .hdate b{color:var(--fri)}
+.hrow div.t{flex:1;min-width:0}
+.hrow div.t b{display:block;font-size:15.5px;font-weight:600}
+.hrow div.t small{display:block;color:var(--soft);font-size:13px}
+.tag.g{background:rgba(229,72,77,.14);color:var(--fri)}
+.tag.e{background:rgba(245,165,36,.18);color:#B4730A}
+.mgrp{font-size:13px;font-weight:700;color:var(--soft);margin:14px 2px 4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:var(--pane);border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-size:22px}
+.stats small{font-size:12px;color:var(--soft)}
+.next{display:flex;gap:14px;align-items:center}
+.next .big{font-size:30px;font-weight:700;color:var(--fri);line-height:1;text-align:center;min-width:62px}
+.next .big small{display:block;font-size:12px;color:var(--soft);font-weight:600;margin-top:4px}
 .cell.out{opacity:.32}
 .cell.today{background:var(--acc)}
 .cell.today .m{color:#1B2430}
@@ -206,11 +227,15 @@ nav.tabs button.on svg{color:var(--acc)}
     </section>
     <!-- EVENTS -->
     <section id="tab-events" hidden>
+      <div class="seg" id="evSeg" style="margin-bottom:14px"></div>
+      <div id="holView" hidden></div>
+      <div id="evView">
       <button class="btn acc block" id="addEv" style="margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-i="addEvent"></span></button>
       <span class="lab" data-i="myEvents"></span>
       <div class="card" id="evMine" style="padding:6px 14px"></div>
       <span class="lab" data-i="upcoming"></span>
       <div class="card" id="evUp" style="padding:6px 14px"></div>
+      </div>
     </section>
     <!-- WIDGETS -->
     <section id="tab-widgets" hidden>
@@ -252,6 +277,7 @@ nav.tabs button.on svg{color:var(--acc)}
 <div class="toast" id="toast"></div>
 
 <script src="cal.js"></script>
+<script src="holidays.js"></script>
 <script src="widget.js"></script>
 <script>
 'use strict';
@@ -294,8 +320,15 @@ const TX = {
   settings:'সেটিংস',lang:'অ্যাপের ভাষা',appTheme:'অ্যাপের থিম',light:'আলো',dark:'অন্ধকার',auto:'ফোনের মতো',
   weekStart:'সপ্তাহ শুরু',hAdj:'হিজরি তারিখ সমন্বয়',hAdjD:'বাংলাদেশে সাধারণত সৌদি আরবের এক দিন পরে মাস শুরু হয়। চাঁদ দেখার ঘোষণা অনুযায়ী এক দিন আগে-পিছে করুন।',
   hAdjV:a=>a===0?'উম্মুল কুরা (সৌদি)':(a>0?'+':'−')+D(Math.abs(a))+' দিন',showHol:'দিবস ও ধর্মীয় দিন দেখান',showHolD:'জাতীয় দিবস, পহেলা বৈশাখ, ঈদ ইত্যাদি',
-  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.২',close:'বন্ধ করুন',
+  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.৩',close:'বন্ধ করুন',
   eraEn:'খ্রিস্টাব্দ',eraBn:'বঙ্গাব্দ',eraHj:'হিজরি',
+  myEv:'আমার ইভেন্ট',holList:'ছুটির তালিকা',hGov:'সরকারি',hOpt:'ঐচ্ছিক',hAll:'সব',tG:'সাধারণ ছুটি',tE:'নির্বাহী আদেশে',tO:'ঐচ্ছিক',
+  rel:{muslim:'মুসলিম',hindu:'হিন্দু',christian:'খ্রিস্টান',buddhist:'বৌদ্ধ',ethnic:'ক্ষুদ্র নৃ-গোষ্ঠী'},moon:'চাঁদ দেখা সাপেক্ষে',weekendTag:'সাপ্তাহিক ছুটির দিন',
+  hTotal:'মোট সরকারি ছুটি',hGen:'সাধারণ',hExec:'নির্বাহী আদেশে',hWeek:'শুক্র-শনিবারে',days:n=>D(n)+' দিন',
+  hSrc:'সূত্র: জনপ্রশাসন মন্ত্রণালয়ের প্রজ্ঞাপন। চাঁদের উপর নির্ভরশীল ছুটি বাংলাদেশে চাঁদ দেখা অনুযায়ী নিজে থেকে সরে যায়।',
+  hEst:y=>`${D(y)} সালের সরকারি তালিকা এখনো প্রকাশ হয়নি। আগের বছরের নিয়ম অনুযায়ী সম্ভাব্য ছুটি দেখানো হচ্ছে; পূজা, পূর্ণিমা ও ঐচ্ছিক ছুটি তালিকা প্রকাশের পর যোগ হবে।`,
+  hPartial:y=>`${D(y)} সালের বাকি ছুটিগুলো দেখানো হচ্ছে।`,
+  nextHol:'পরের সরকারি ছুটি',inARow:n=>`টানা ${D(n)} দিন ছুটি (শুক্র-শনিসহ)`,showOpt:'ঐচ্ছিক ছুটিও ক্যালেন্ডারে দেখান',showOptD:'সব ধর্মের ঐচ্ছিক ছুটি মাসের পাতায় দেখাবে',
   online:'ইন্টারনেট থেকে হালনাগাদ',hAuto:'বাংলাদেশের চাঁদ দেখার ঘোষণা অনুযায়ী',hAutoD:'ইন্টারনেট থাকলে অ্যাপ নিজেই খবরে জাতীয় চাঁদ দেখা কমিটির ঘোষণা খুঁজে নেয় (অন্তত দুটি সংবাদমাধ্যম মিললে), না থাকলে শেষ জানা তথ্য আর ফোনের হিসাব দিয়ে চলে।',
   srcBd:(m,y)=>`হিজরি: ঘোষণা অনুযায়ী, সর্বশেষ ${m} ${D(y)}`,srcCalc:'হিজরি: ফোনের হিসাব (উম্মুল কুরা + সমন্বয়)',
   timeNet:m=>m===0?'সময়: ইন্টারনেটের সাথে মেলানো, ফোনের ঘড়ি ঠিক আছে':`সময়: ফোনের ঘড়ি ${D(Math.abs(m))} মিনিট ${m>0?'পিছিয়ে':'এগিয়ে'}, ইন্টারনেটের সময় ব্যবহার হচ্ছে`,
@@ -324,8 +357,15 @@ const TX = {
   settings:'Settings',lang:'App language',appTheme:'App theme',light:'Light',dark:'Dark',auto:'Like phone',
   weekStart:'Week starts on',hAdj:'Hijri date adjustment',hAdjD:'In Bangladesh months usually start a day after Saudi Arabia. Move a day either way to match the moon-sighting announcement.',
   hAdjV:a=>a===0?'Umm al-Qura (Saudi)':(a>0?'+':'−')+Math.abs(a)+(Math.abs(a)===1?' day':' days'),showHol:'Show national & religious days',showHolD:'National days, Pohela Boishakh, Eid and more',
-  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.2',close:'Close',
+  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.3',close:'Close',
   eraEn:'AD',eraBn:'BS',eraHj:'AH',
+  myEv:'My events',holList:'Holidays',hGov:'Government',hOpt:'Optional',hAll:'All',tG:'Public holiday',tE:'Executive order',tO:'Optional',
+  rel:{muslim:'Muslim',hindu:'Hindu',christian:'Christian',buddhist:'Buddhist',ethnic:'Ethnic groups'},moon:'Subject to moon sighting',weekendTag:'Weekend',
+  hTotal:'Government holidays',hGen:'Public',hExec:'Executive',hWeek:'On Fri/Sat',days:n=>n+(n===1?' day':' days'),
+  hSrc:"Source: Ministry of Public Administration notice. Holidays that depend on the moon move with Bangladesh's moon sighting automatically.",
+  hEst:y=>`The official ${y} list is not out yet. Likely holidays by the usual rules are shown; pujas, purnimas and optional holidays will come with the official list.`,
+  hPartial:y=>`Remaining holidays of ${y}.`,
+  nextHol:'Next government holiday',inARow:n=>`${n} days off in a row (with Fri/Sat)`,showOpt:'Show optional holidays in the calendar',showOptD:'Optional holidays of all religions on the month page',
   online:'Update from the internet',hAuto:"Follow Bangladesh's moon sighting",hAutoD:"With internet the app finds the National Moon Sighting Committee's announcements in the news by itself (when at least two outlets agree); offline it uses the last known data and the phone's own calculation.",
   srcBd:(m,y)=>`Hijri: as announced, latest ${m} ${y}`,srcCalc:'Hijri: phone calculation (Umm al-Qura + adjustment)',
   timeNet:m=>m===0?'Time: checked online, phone clock is right':`Time: phone clock is ${Math.abs(m)} min ${m>0?'slow':'fast'}, using internet time`,
@@ -346,7 +386,7 @@ const THEMES = {
 const ACCENTS = ['#F5A524','#E5484D','#30A46C','#3E63DD','#8E4EC6','#12A594','#F76B15'];
 const EV_COLORS = ['#3E63DD','#E5484D','#30A46C','#F5A524','#8E4EC6','#12A594'];
 const wdef = (primary, extra) => Object.assign({theme:'navy',bg:'#0F1B2D',fg:'#FFFFFF',sub:'#9FB0C8',accent:'#F5A524',opacity:92,radius:22,primary,show:{en:true,bn:true,hj:true},hijriAr:false,events:true}, extra||{});
-const DEF = {lang:'bn',theme:'auto',weekStart:6,hijriAdj:-1,hijriAuto:true,holidays:true,monthCal:'en',
+const DEF = {lang:'bn',theme:'auto',weekStart:6,hijriAdj:-1,hijriAuto:true,holidays:true,showOptional:false,monthCal:'en',
   widgets:{today:wdef('en'),month:wdef('en'),strip:wdef('en',{radius:18})}};
 function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
 let S = load('tc.settings', null);
@@ -399,7 +439,15 @@ function eventsOn(n){
   if (evCache.has(n)) return evCache.get(n);
   const out = [];
   E.forEach(ev => { if (occurs(ev, n)) out.push({title:ev.title,color:ev.color,ev}); });
-  if (S.holidays) HOL.forEach(h => { const c = C.toCal(h.cal, n); if (c.m === h.m && c.d === h.d) out.push({title:h[L()],color:'#E5484D',hol:true,approx:h.cal==='hj'}); });
+  let pub = false;
+  if (window.Holidays) Holidays.on(n).forEach(h => {
+    const p = Holidays.isPublic(h);
+    if (!p && !S.showOptional) return;
+    pub = pub || p;
+    out.push({title: L() === 'en' ? h.en : h.n, color: p ? '#E5484D' : '#8E4EC6', hol: true, gov: h.t, rel: h.r, approx: !!(h.hj || h.rule), est: h.est});
+  });
+  if (S.holidays) HOL.forEach(h => { const c = C.toCal(h.cal, n); if (c.m === h.m && c.d === h.d && !(pub && out.some(o => o.gov))) out.push({title:h[L()],color:'#E5484D',hol:true,approx:h.cal==='hj'}); });
+  out.isHoliday = pub;
   evCache.set(n, out); return out;
 }
 function resetCache(){ evCache = new Map(); }
@@ -439,11 +487,18 @@ function renderToday(){
   </div>`;
   html += `<span class="lab">${t('todayEvents')}</span><div class="card" style="padding:6px 14px">` +
     (evs.length ? evs.map(e => evRow(e, n, true)).join('') : `<div class="empty">${t('noEvents')}</div>`) + `</div>`;
+  const nh = window.Holidays && nextHoliday(n);
+  if (nh) {
+    const g = C.fromDayNum(nh.n), dd = nh.n - n;
+    html += `<span class="lab">${t('nextHol')}</span><div class="card next" id="nextHol" style="cursor:pointer"><div class="big">${dd === 0 ? t('today') : D(dd)}${dd ? `<small>${L()==='en'?'days':'দিন বাকি'}</small>` : ''}</div>
+      <div style="flex:1;min-width:0"><b style="font-size:16.5px">${esc(L() === 'en' ? nh.h.en : nh.h.n)}</b><small class="muted" style="display:block;font-size:13.5px">${wk(nh.n)}, ${D(g.d)} ${C.monthName('en', g.m, L())}${nh.h.hj || nh.h.rule ? ' · ' + t('moon') : ''}</small>${nh.run > 1 ? `<small style="display:block;font-size:13.5px;color:var(--fri);font-weight:600">${t('inARow')(nh.run)}</small>` : ''}</div></div>`;
+  }
   html += `<span class="lab">${t('upcoming')}</span><div class="card" style="padding:6px 14px">${upcomingHtml(n + 1, 60, 8)}</div>`;
   $('#tab-today').innerHTML = html;
+  const nhEl = $('#nextHol'); if (nhEl) nhEl.onclick = () => { evMode = 'hol'; hYear = null; go('events'); };
 }
 function evRow(e, n, noWhen, delta){
-  const sub = e.hol ? `${t('holiday')}${e.approx ? ' · ' + t('approx') : ''}` :
+  const sub = e.hol ? `${e.gov ? t({g:'tG',e:'tE',o:'tO'}[e.gov]) + (e.rel ? ' · ' + t('rel')[e.rel] : '') : t('holiday')}${e.approx ? ' · ' + t('approx') : ''}` :
     `${fmt(e.ev.cal, n)}${e.ev.repeat !== 'none' ? ' · ' + t(e.ev.repeat === 'yearly' ? 'rYear' : 'rMonth') : ''}`;
   return `<div class="ev" ${e.ev ? `data-ev="${e.ev.id}"` : ''}><span class="sw" style="background:${e.color}"></span><div><b>${esc(e.title)}</b><small>${esc(sub)}</small></div>${noWhen ? '' : `<span class="when">${t('inDays')(delta)}<br>${D(C.fromDayNum(n).d)} ${C.monthName('en', C.fromDayNum(n).m, L())}</span>`}</div>`;
 }
@@ -472,7 +527,7 @@ function renderMonth(){
     const n = sp.start - lead + i, inM = i >= lead && i < lead + sp.len, w = C.fromDayNum(n).w;
     const ev = eventsOn(n), cp = C.toCal(P, n);
     const sec = secs.map(cal => { const c = C.toCal(cal, n); return `<span class="x" style="color:${CAL_COLOR[cal]}">${D(c.d)}</span>`; }).join('');
-    h += `<button class="cell ${inM?'':'out'} ${w===5?'f':''} ${n===today?'today':''} ${n===mSel?'sel':''}" data-n="${n}"><span class="m">${D(cp.d)}</span><span class="s">${sec}</span>${ev.length ? `<span class="dots">${ev.slice(0,3).map(e => `<i style="background:${e.color}"></i>`).join('')}</span>` : ''}</button>`;
+    h += `<button class="cell ${inM?'':'out'} ${w===5?'f':''} ${ev.isHoliday?'hd':''} ${n===today?'today':''} ${n===mSel?'sel':''}" data-n="${n}"><span class="m">${D(cp.d)}</span><span class="s">${sec}</span>${ev.length ? `<span class="dots">${ev.slice(0,3).map(e => `<i style="background:${e.color}"></i>`).join('')}</span>` : ''}</button>`;
   }
   $('#mGrid').innerHTML = h;
   $('#mLegend').innerHTML = ['en','bn','hj'].map(c => `<span><i style="background:${CAL_COLOR[c]}"></i>${calName(c)}${c===P?' ★':''}</span>`).join('');
@@ -605,7 +660,11 @@ $('#cToday').onclick = () => { fillPicker(['cD','cM','cY'], cCal, C.toCal(cCal, 
 $('#cShow').onclick = () => { const n = pickNum(['cD','cM','cY'], cCal); if (n == null) return; mAnchor = mSel = n; S.monthCal = cCal; go('month'); };
 
 /* ---------- events tab ---------- */
+let evMode = 'mine', hYear = null, hFilter = 'gov';
 function renderEvents(){
+  $('#evSeg').innerHTML = [['mine','myEv'],['hol','holList']].map(([k, l]) => `<button data-m="${k}" class="${k===evMode?'on':''}">${t(l)}</button>`).join('');
+  $('#evView').hidden = evMode !== 'mine'; $('#holView').hidden = evMode !== 'hol';
+  if (evMode === 'hol') return renderHolidays();
   const today = C.todayNum();
   const mine = E.map(ev => { let next = null; for (let n = today; n < today + 800; n++) if (occurs(ev, n)) { next = n; break; } return {ev, next}; })
     .sort((a, b) => (a.next ?? 1e9) - (b.next ?? 1e9));
@@ -613,6 +672,53 @@ function renderEvents(){
   $('#evUp').innerHTML = upcomingHtml(today, 60, 30);
 }
 $('#addEv').onclick = () => eventForm(null, C.todayNum());
+$('#evSeg').onclick = e => { const b = e.target.closest('button'); if (b) { evMode = b.dataset.m; renderEvents(); } };
+
+/* ---------- holidays ---------- */
+const MON_S = {bn:['জানু','ফেব্রু','মার্চ','এপ্রি','মে','জুন','জুলা','আগ','সেপ্টে','অক্টো','নভে','ডিসে'], en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+function renderHolidays(){
+  const today = C.todayNum(), cy = C.fromDayNum(today).y;
+  if (!hYear) hYear = cy;
+  const years = [cy, cy + 1];
+  const all = Holidays.list(hYear), pubs = all.filter(Holidays.isPublic);
+  const rows = all.filter(e => hFilter === 'all' || (hFilter === 'gov' ? Holidays.isPublic(e) : e.t === 'o'));
+  const off = new Set(pubs.map(e => e.day));
+  const nG = pubs.filter(e => e.t === 'g').length, nE = pubs.filter(e => e.t === 'e').length;
+  const nW = pubs.filter(e => [5,6].includes(C.fromDayNum(e.day).w)).length;
+  const est = all.length && all[0].est, partial = !est && !Holidays.official(hYear);
+  let h = `<div class="seg" id="hYears">${years.map(y => `<button data-y="${y}" class="${y===hYear?'on':''}">${D(y)}</button>`).join('')}</div>
+   <div class="card" style="margin-top:12px">
+    ${partial ? `<p class="muted" style="margin:0;font-size:14px">${t('hPartial')(hYear)}</p>` : `<span class="lab">${t('hTotal')}: ${t('days')(pubs.length)}</span>
+    <div class="stats"><div><b>${D(nG)}</b><small>${t('hGen')}</small></div><div><b>${D(nE)}</b><small>${t('hExec')}</small></div><div><b>${D(nW)}</b><small>${t('hWeek')}</small></div></div>`}
+    ${est ? `<p class="note">${t('hEst')(hYear)}</p>` : `<p class="muted" style="font-size:13px;margin:10px 2px 0">${t('hSrc')}</p>`}
+   </div>
+   <div class="seg" id="hFilt">${[['gov','hGov'],['o','hOpt'],['all','hAll']].map(([k, l]) => `<button data-f="${k}" class="${k===hFilter?'on':''}">${t(l)}</button>`).join('')}</div>`;
+  let lastM = 0, body = '';
+  rows.forEach(e => {
+    const g = C.fromDayNum(e.day), w = g.w;
+    if (g.m !== lastM) { if (lastM) body += '</div>'; body += `<div class="mgrp">${C.monthName('en', g.m, L())}</div><div class="card" style="padding:4px 12px;margin-bottom:6px">`; lastM = g.m; }
+    const tags = [`<span class="tag ${e.t}">${t({g:'tG',e:'tE',o:'tO'}[e.t])}${e.r ? ' · ' + t('rel')[e.r] : ''}</span>`];
+    if (e.hj || e.rule) tags.push(`<span class="tag">${t('moon')}</span>`);
+    if (Holidays.isPublic(e) && (w === 5 || w === 6)) tags.push(`<span class="tag">${t('weekendTag')}</span>`);
+    body += `<div class="hrow ${Holidays.isPublic(e)?'pub':''} ${e.day < today ? 'past' : ''}"><div class="hdate"><b>${D(g.d)}</b><small>${MON_S[L()][g.m-1]}</small></div>
+      <div class="t"><b>${esc(L() === 'en' ? e.en : e.n)}</b><small>${wk(e.day)} · ${fmt('bn', e.day, {noYear:true})} · ${fmt('hj', e.day, {noYear:true})}</small><div style="margin-top:4px">${tags.join('')}</div></div></div>`;
+  });
+  if (lastM) body += '</div>';
+  $('#holView').innerHTML = h + (body || `<div class="card"><div class="empty">—</div></div>`);
+  $('#hYears').onclick = e => { const b = e.target.closest('button'); if (b) { hYear = +b.dataset.y; renderHolidays(); } };
+  $('#hFilt').onclick = e => { const b = e.target.closest('button'); if (b) { hFilter = b.dataset.f; renderHolidays(); } };
+}
+/* next government holiday, and how many days off in a row it gives (with Fri/Sat) */
+function nextHoliday(from){
+  for (let n = from; n < from + 400; n++) {
+    const hs = Holidays.on(n).filter(Holidays.isPublic);
+    if (!hs.length) continue;
+    const isOff = x => [5,6].includes(C.fromDayNum(x).w) || Holidays.on(x).some(Holidays.isPublic);
+    let a = n, b = n; while (isOff(a - 1)) a--; while (isOff(b + 1)) b++;
+    return {n, h: hs[0], run: b - a + 1, a, b};
+  }
+  return null;
+}
 document.addEventListener('click', e => {
   const r = e.target.closest('#tab-events [data-ev], #tab-today [data-ev], #mList [data-ev]');
   if (r) eventForm(E.find(x => x.id === r.dataset.ev));
@@ -623,7 +729,7 @@ const WT = [['today','wToday','wToday'],['month','wMonth','wMonth'],['strip','wS
 const WSIZES = {today:[['2×2',110,110],['4×2',250,115],['5×2',320,115]], month:[['4×3',250,200],['4×4',250,260],['5×4',320,260]], strip:[['4×1',250,56],['5×1',320,56],['4×2',250,110]]};
 let wType = 'today', wSize = {today:1, month:1, strip:0};
 const lum = hex => { const h = hex.slice(1), r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16); return (0.299*r + 0.587*g + 0.114*b) / 255; };
-function wCtx(st){ return {st: Object.assign({}, st, {onAccent: lum(st.accent) > 0.62 ? '#1B2430' : '#FFFFFF'}), lang: L(), weekStart: S.weekStart, today: C.todayNum(), eventsOn}; }
+function wCtx(st){ return {st: Object.assign({}, st, {onAccent: lum(st.accent) > 0.62 ? '#1B2430' : '#FFFFFF'}), lang: L(), weekStart: S.weekStart, today: C.todayNum(), eventsOn, isHoliday: n => !!eventsOn(n).isHoliday}; }
 function renderWidgets(){
   const st = S.widgets[wType];
   $('#wTypes').innerHTML = WT.map(([k, lab, ic]) => `<button data-w="${k}" class="${k===wType?'on':''}">${ICON[ic]}<span>${t(lab)}</span></button>`).join('');
@@ -678,6 +784,7 @@ function settingsSheet(){
    ${C.usingBd() ? '' : `<span class="lab">${t('hAdj')}</span>${seg('sAdj', [-2,-1,0,1,2].map(a => [a, a === 0 ? D(0) : (a > 0 ? '+' : '−') + D(Math.abs(a))]), S.hijriAdj)}
    <p class="muted" style="font-size:13.5px;margin:8px 2px 0"><b id="sAdjV">${t('hAdjV')(S.hijriAdj)}</b> → ${fmt('hj', C.todayNum())}. ${t('hAdjD')}</p>`}
    <label class="check" style="margin-top:6px"><input type="checkbox" id="sHol" ${S.holidays?'checked':''}><span><b>${t('showHol')}</b><small>${t('showHolD')}</small></span></label>
+   <label class="check"><input type="checkbox" id="sOpt" ${S.showOptional?'checked':''}><span><b>${t('showOpt')}</b><small>${t('showOptD')}</small></span></label>
    <span class="lab">${t('devBy')}</span>
    <div class="dev">
     <a class="devrow" href="https://www.qrplanet.com/hrcard" rel="noopener"><svg class="hr" viewBox="0 0 1000 1000" role="img" aria-label="HR"><circle cx="500" cy="500" r="500" fill="#16171a"/><g transform="translate(110 110) scale(.78)"><polygon fill="#1C7CED" points="453.2,41 453.2,656 150.2,656 150.2,344"/><polygon fill="#F2F2F2" points="546.8,959 546.8,344 849.8,344 849.8,656"/></g></svg><span><b>${t('devName')}</b><small>qrplanet.com/hrcard</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -697,6 +804,7 @@ function settingsSheet(){
     resetCache(); saveAll(); applyTheme(); applyText(); render(); settingsSheet();
   };
   $('#sHol').onchange = e => { S.holidays = e.target.checked; resetCache(); saveAll(); render(); };
+  $('#sOpt').onchange = e => { S.showOptional = e.target.checked; resetCache(); saveAll(); render(); };
   $('#sAuto').onchange = e => { S.hijriAuto = e.target.checked; C.setUseBd(S.hijriAuto); resetCache(); saveAll(); applyText(); render(); settingsSheet(); };
   $('#sSync').onclick = async e => { e.target.textContent = t('syncing'); e.target.disabled = true; const ok = await syncOnline(true); toast(NATIVE ? t(ok ? 'syncOk' : 'syncFail') : t('syncWeb')); settingsSheet(); };
 }
@@ -735,6 +843,13 @@ function syncStatus(){
   const when = SYNC.at ? new Date(SYNC.at).toLocaleString(L() === 'en' ? 'en-GB' : 'bn-BD', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) : '—';
   return `${esc(L1)}<br>${esc(L2)}<br>${esc(t('lastSync')(when))}`;
 }
+async function loadHolidays(){
+  let best = null;
+  try { const r = await fetch('data/holidays-bd.json'); if (r.ok) best = await r.json(); } catch (e) {}
+  const cached = load('tc.hol', null);
+  if (cached && (!best || String(cached.updated) >= String(best.updated))) best = cached;
+  if (best) Holidays.load(best);
+}
 async function loadBundledBd(){
   let best = null;
   try { const r = await fetch('data/hijri-bd.json'); if (r.ok) best = await r.json(); } catch (e) {}
@@ -746,6 +861,7 @@ async function syncOnline(force){
   if (!NATIVE || !NATIVE.sync) return false;
   try {
     const r = await NATIVE.sync({force: !!force});
+    if (r.holidays) { try { const ho = JSON.parse(r.holidays); if (Holidays.load(ho)) localStorage.setItem('tc.hol', JSON.stringify(ho)); } catch (e) {} }
     if (r.hijri) { const o = applyBd(r.hijri); if (o) try { localStorage.setItem('tc.bd', JSON.stringify(o)); } catch (e) {} }
     C.setClockOffset(r.timeOk ? r.offsetMs : 0);
     SYNC = {at: r.at || Date.now(), ok: !!r.ok, offsetMin: r.timeOk ? Math.round(r.offsetMs / 60000) : null};
@@ -766,6 +882,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
     if (Cap && Cap.isNativePlatform && Cap.isNativePlatform()) NATIVE = Cap.registerPlugin ? Cap.registerPlugin('WidgetBridge') : Cap.Plugins.WidgetBridge;
   } catch (e) { NATIVE = null; }
   await loadBundledBd();
+  await loadHolidays();
   applyTheme(); applyText(); drawTabs(); render();
   pushNative();
   syncOnline(false);

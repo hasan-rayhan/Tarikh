@@ -46,7 +46,8 @@ public final class Store {
 
     public String lang = "bn";
     public int weekStart = 6;
-    public boolean holidays = true;
+    public boolean holidays = true, showOptional = false;
+    public HolidayStore gov = new HolidayStore();
     private JSONObject widgets = new JSONObject();
     private final List<UserEv> events = new ArrayList<>();
 
@@ -59,6 +60,7 @@ public final class Store {
             s.lang = "en".equals(o.optString("lang")) ? "en" : "bn";
             s.weekStart = o.optInt("weekStart", 6);
             s.holidays = o.optBoolean("holidays", true);
+            s.showOptional = o.optBoolean("showOptional", false);
             adj = o.optInt("hijriAdj", -1);
             CalMath.setUseBd(o.optBoolean("hijriAuto", true));
             JSONObject w = o.optJSONObject("widgets");
@@ -76,6 +78,7 @@ public final class Store {
             }
             CalMath.setBdMonths(rows);
         } catch (Exception ignored) { CalMath.setBdMonths(new ArrayList<>()); }
+        s.gov = HolidayStore.parse(holidaysJson(ctx));
         long off = Sync.validOffset(ctx);
         CalMath.setClockOffset(off == Long.MIN_VALUE ? 0 : off);
         try {
@@ -119,6 +122,24 @@ public final class Store {
         } catch (Exception e) { return file; }
     }
 
+    /** government holiday list: downloaded copy or the one built in, whichever is newer */
+    static String holidaysJson(Context ctx) {
+        String bundled = "{}";
+        try (InputStream in = ctx.getAssets().open("public/data/holidays-bd.json")) { bundled = Sync.read(in); } catch (Exception ignored) {}
+        String saved = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("holidaysJson", null);
+        if (saved == null) return bundled;
+        try {
+            String a = new JSONObject(saved).optString("updated", ""), b = new JSONObject(bundled).optString("updated", "");
+            return a.compareTo(b) >= 0 ? saved : bundled;
+        } catch (Exception e) { return bundled; }
+    }
+
+    /** true if day n is a government holiday (public or executive order) */
+    public boolean isHoliday(long n) {
+        for (HolidayStore.H h : gov.on(n)) if (h.isPublic()) return true;
+        return false;
+    }
+
     static int color(String hex, int def) { try { return Color.parseColor(hex); } catch (Exception e) { return def; } }
 
     public Style style(String type) {
@@ -151,7 +172,13 @@ public final class Store {
             else hit = c.y == e.y && c.m == e.m && c.d == e.d;
             if (hit) out.add(new Ev(e.title, e.color));
         }
-        if (holidays) for (Hol h : HOL) {
+        boolean pub = false;
+        for (HolidayStore.H h : gov.on(n)) {
+            if (!h.isPublic() && !showOptional) continue;
+            pub |= h.isPublic();
+            out.add(new Ev("en".equals(lang) ? h.nameEn : h.name, h.isPublic() ? HOL_COLOR : 0xFF8E4EC6));
+        }
+        if (holidays && !pub) for (Hol h : HOL) {
             CalMath.D c = CalMath.toCal(h.cal, n);
             if (c.m == h.m && c.d == h.d) out.add(new Ev("en".equals(lang) ? h.en : h.bn, HOL_COLOR));
         }

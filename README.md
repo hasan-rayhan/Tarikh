@@ -21,3 +21,8 @@ With internet the app checks the correct time (from the server's clock) and find
 it reads Google News headlines about the National Moon Sighting Committee and accepts a month only when at least two outlets give the
 same start date and it is within two days of the Umm al-Qura calendar (`NewsHijri.java`). Without internet everything runs from the phone.
 `www/data/hijri-bd.json` holds verified months built into the app; it is optional to update.
+
+## Holidays (v1.3)
+Government holiday list from the Ministry of Public Administration notice (`www/data/holidays-bd.json`; 2027: 15 public + 14 executive-order days, plus optional holidays).
+Holidays tied to the Hijri calendar move with Bangladesh's moon sighting. For a year whose list is not out yet, the app shows likely holidays by the usual rules.
+The app also reads the newest copy of this file from this repo, so a new year's list can be added here without a new APK.

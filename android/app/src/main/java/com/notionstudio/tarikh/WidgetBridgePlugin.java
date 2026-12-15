@@ -34,6 +34,7 @@ public class WidgetBridgePlugin extends Plugin {
             JSObject o = new JSObject();
             o.put("ok", r.ok); o.put("timeOk", r.timeOk); o.put("offsetMs", r.offsetMs); o.put("at", r.at);
             o.put("hijri", Store.bdJson(ctx));
+            o.put("holidays", Store.holidaysJson(ctx));
             call.resolve(o);
             WidgetUpdater.updateAll(ctx);
         }).start();
