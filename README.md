@@ -1,4 +1,4 @@
-# তিন ক্যালেন্ডার (Tin Calendar)
+# তারিখ (Tarikh)
 
 ইংরেজি, বাংলা (বঙ্গাব্দ) ও হিজরি — তিন ক্যালেন্ডার একসাথে, হোম স্ক্রিন উইজেটসহ। Notion Studio-র একটি অ্যাপ।
 
@@ -11,7 +11,7 @@
 Calendar rules: Bangla dates follow Bangladesh's revised calendar (2019): 1 Boishakh = 14 April, Boishakh–Ashwin 31 days, Falgun 30 days in leap years. Hijri dates use Umm al-Qura with an adjustable offset (default −1 day for Bangladesh).
 
 ## Build
-Push to `main` and GitHub Actions builds a debug APK (Actions → Build APK → artifact `tin-calendar-debug`).
+Push to `main` and GitHub Actions builds a debug APK (Actions → Build APK → artifact `tarikh-debug`).
 Locally: `npm ci && npm run build:apk` (needs Node 24 and the Android SDK).
 
-Code: `www/cal.js` (calendar maths), `www/widget.js` (widget preview), `android/.../tincalendar/` (CalMath, WidgetRenderer and the widget providers mirror the JS).
+Code: `www/cal.js` (calendar maths), `www/widget.js` (widget preview), `android/.../tarikh/` (CalMath, WidgetRenderer and the widget providers mirror the JS).

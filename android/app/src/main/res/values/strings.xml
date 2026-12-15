@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">তিন ক্যালেন্ডার</string>
-    <string name="title_activity_main">তিন ক্যালেন্ডার</string>
-    <string name="package_name">com.notionstudio.tincalendar</string>
-    <string name="custom_url_scheme">com.notionstudio.tincalendar</string>
+    <string name="app_name">তারিখ</string>
+    <string name="title_activity_main">তারিখ</string>
+    <string name="package_name">com.notionstudio.tarikh</string>
+    <string name="custom_url_scheme">com.notionstudio.tarikh</string>
     <string name="w_today">আজকের তারিখ</string>
     <string name="w_month">মাসের পাতা</string>
     <string name="w_strip">এক লাইন</string>

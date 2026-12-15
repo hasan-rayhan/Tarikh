@@ -1,4 +1,4 @@
-package com.notionstudio.tincalendar;
+package com.notionstudio.tarikh;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;

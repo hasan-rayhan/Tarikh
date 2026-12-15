@@ -1,4 +1,4 @@
-package com.notionstudio.tincalendar;
+package com.notionstudio.tarikh;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
@@ -15,8 +15,8 @@ import java.util.Calendar;
 
 /** Renders and pushes every widget; keeps a midnight alarm so the date turns over. */
 public final class WidgetUpdater {
-    static final String ACTION_MIDNIGHT = "com.notionstudio.tincalendar.MIDNIGHT";
-    static final String ACTION_NAV = "com.notionstudio.tincalendar.NAV";
+    static final String ACTION_MIDNIGHT = "com.notionstudio.tarikh.MIDNIGHT";
+    static final String ACTION_NAV = "com.notionstudio.tarikh.NAV";
     static final String EXTRA_ID = "id", EXTRA_DELTA = "delta";
 
     private WidgetUpdater() {}

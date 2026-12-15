@@ -1,6 +1,6 @@
 {
-  "appId": "com.notionstudio.tincalendar",
-  "appName": "তিন ক্যালেন্ডার",
+  "appId": "com.notionstudio.tarikh",
+  "appName": "তারিখ",
   "webDir": "dist",
   "android": { "backgroundColor": "#0F1B2D" }
 }

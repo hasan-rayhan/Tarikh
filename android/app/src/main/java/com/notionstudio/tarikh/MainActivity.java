@@ -1,4 +1,4 @@
-package com.notionstudio.tincalendar;
+package com.notionstudio.tarikh;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

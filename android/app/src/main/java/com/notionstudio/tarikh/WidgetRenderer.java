@@ -1,4 +1,4 @@
-package com.notionstudio.tincalendar;
+package com.notionstudio.tarikh;
 
 import android.content.Context;
 import android.content.res.AssetManager;

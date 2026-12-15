@@ -1,4 +1,4 @@
-package com.notionstudio.tincalendar;
+package com.notionstudio.tarikh;
 
 import android.icu.util.IslamicCalendar;
 import android.icu.util.TimeZone;

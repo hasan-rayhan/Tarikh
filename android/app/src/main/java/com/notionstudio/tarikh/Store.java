@@ -1,4 +1,4 @@
-package com.notionstudio.tincalendar;
+package com.notionstudio.tarikh;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -10,7 +10,7 @@ import org.json.JSONObject;
 
 /** Settings and events saved by the app (as JSON from the web side), read by the widgets. */
 public final class Store {
-    static final String PREFS = "tin_calendar";
+    static final String PREFS = "tarikh";
 
     public static final class Style {
         public int bg, fg, sub, accent, onAccent, opacity, radius;

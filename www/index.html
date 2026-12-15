@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0F1B2D">
-<title>তিন ক্যালেন্ডার</title>
+<title>তারিখ</title>
 <meta name="claude:search" content="A Bangla calendar app showing English (Gregorian), Bangla (Bangabda) and Hijri dates together. It has a today view, a month grid with all three dates in each cell, a date converter, events, and a designer for home-screen widgets with live previews. Navy and gold mobile app layout with a bottom tab bar.">
 <style>
 @font-face{font-family:'Hind Siliguri';src:url(fonts/HindSiliguri-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
@@ -271,7 +271,7 @@ const ICON = {
 
 /* ---------- text ---------- */
 const TX = {
- bn:{appName:'তিন ক্যালেন্ডার',today:'আজ',month:'মাস',conv:'রূপান্তর',events:'ইভেন্ট',widgets:'উইজেট',
+ bn:{appName:'তারিখ',today:'আজ',month:'মাস',conv:'রূপান্তর',events:'ইভেন্ট',widgets:'উইজেট',
   calEn:'ইংরেজি',calBn:'বাংলা',calHj:'হিজরি',calEnL:'ইংরেজি (খ্রিস্টাব্দ)',calBnL:'বাংলা (বঙ্গাব্দ)',calHjL:'হিজরি (আরবি)',
   season:'ঋতু',todayEvents:'আজকের ইভেন্ট',noEvents:'আজ কোনো ইভেন্ট নেই',upcoming:'সামনের দিনগুলো',noUpcoming:'সামনের ৬০ দিনে কোনো ইভেন্ট নেই',
   myEvents:'আমার ইভেন্ট',noMine:'এখনো কোনো ইভেন্ট যোগ করেননি। জন্মদিন, বার্ষিকী বা যেকোনো দিন যোগ করুন, তিন ক্যালেন্ডারের যেকোনোটিতে।',
@@ -288,15 +288,15 @@ const TX = {
   wEvents:'ইভেন্ট দেখান',wEventsD:'আজকের ইভেন্ট ও মাসের পাতায় বিন্দু',
   wNoteApp:'উইজেটে চাপলে অ্যাপ খুলবে। মাসের পাতায় ‹ › চেপে আগের-পরের মাস দেখা যায়, মাসের নামে চাপলে আবার এই মাসে ফিরে আসে। পরিবর্তন সাথে সাথে হোম স্ক্রিনে বসে যায়।',
   wNoteWeb:'এটা প্রিভিউ। আসল উইজেট অ্যান্ড্রয়েড অ্যাপে হোম স্ক্রিনে যোগ করা যায়।',
-  pinOk:'আপনার লঞ্চারের বার্তায় “যোগ করুন” চাপুন',pinNo:'এই লঞ্চার সরাসরি যোগ সমর্থন করে না। হোম স্ক্রিনের খালি জায়গায় চেপে ধরুন → উইজেট → তিন ক্যালেন্ডার।',
+  pinOk:'আপনার লঞ্চারের বার্তায় “যোগ করুন” চাপুন',pinNo:'এই লঞ্চার সরাসরি যোগ সমর্থন করে না। হোম স্ক্রিনের খালি জায়গায় চেপে ধরুন → উইজেট → তারিখ।',
   pinWeb:'এটা অ্যান্ড্রয়েড অ্যাপে কাজ করবে',
   thNavy:'নেভি',thLight:'সাদা',thBlack:'কালো',thGreen:'সবুজ',thMaroon:'মেরুন',thCream:'ক্রিম',
   settings:'সেটিংস',lang:'অ্যাপের ভাষা',appTheme:'অ্যাপের থিম',light:'আলো',dark:'অন্ধকার',auto:'ফোনের মতো',
   weekStart:'সপ্তাহ শুরু',hAdj:'হিজরি তারিখ সমন্বয়',hAdjD:'বাংলাদেশে সাধারণত সৌদি আরবের এক দিন পরে মাস শুরু হয়। চাঁদ দেখার ঘোষণা অনুযায়ী এক দিন আগে-পিছে করুন।',
   hAdjV:a=>a===0?'উম্মুল কুরা (সৌদি)':(a>0?'+':'−')+D(Math.abs(a))+' দিন',showHol:'দিবস ও ধর্মীয় দিন দেখান',showHolD:'জাতীয় দিবস, পহেলা বৈশাখ, ঈদ ইত্যাদি',
-  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তিন ক্যালেন্ডার · সংস্করণ ১.০',close:'বন্ধ করুন',
+  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.০',close:'বন্ধ করুন',
   eraEn:'খ্রিস্টাব্দ',eraBn:'বঙ্গাব্দ',eraHj:'হিজরি'},
- en:{appName:'Tin Calendar',today:'Today',month:'Month',conv:'Convert',events:'Events',widgets:'Widgets',
+ en:{appName:'Tarikh',today:'Today',month:'Month',conv:'Convert',events:'Events',widgets:'Widgets',
   calEn:'English',calBn:'Bangla',calHj:'Hijri',calEnL:'English (Gregorian)',calBnL:'Bangla (Bangabda)',calHjL:'Hijri (Arabic)',
   season:'Season',todayEvents:"Today's events",noEvents:'No events today',upcoming:'Coming up',noUpcoming:'No events in the next 60 days',
   myEvents:'My events',noMine:'No events yet. Add birthdays, anniversaries or any day, in any of the three calendars.',
@@ -313,13 +313,13 @@ const TX = {
   wEvents:'Show events',wEventsD:"Today's event, and dots on the month page",
   wNoteApp:'Tap a widget to open the app. On the month page, tap ‹ › for other months and the month name to come back. Changes reach the home screen straight away.',
   wNoteWeb:'This is a preview. The real widget is added to the home screen from the Android app.',
-  pinOk:'Tap “Add” in your launcher’s message',pinNo:"This launcher can't add widgets directly. Long-press an empty spot on the home screen → Widgets → Tin Calendar.",
+  pinOk:'Tap “Add” in your launcher’s message',pinNo:"This launcher can't add widgets directly. Long-press an empty spot on the home screen → Widgets → Tarikh.",
   pinWeb:'This works in the Android app',
   thNavy:'Navy',thLight:'White',thBlack:'Black',thGreen:'Green',thMaroon:'Maroon',thCream:'Cream',
   settings:'Settings',lang:'App language',appTheme:'App theme',light:'Light',dark:'Dark',auto:'Like phone',
   weekStart:'Week starts on',hAdj:'Hijri date adjustment',hAdjD:'In Bangladesh months usually start a day after Saudi Arabia. Move a day either way to match the moon-sighting announcement.',
   hAdjV:a=>a===0?'Umm al-Qura (Saudi)':(a>0?'+':'−')+Math.abs(a)+(Math.abs(a)===1?' day':' days'),showHol:'Show national & religious days',showHolD:'National days, Pohela Boishakh, Eid and more',
-  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tin Calendar · Version 1.0',close:'Close',
+  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.0',close:'Close',
   eraEn:'AD',eraBn:'BS',eraHj:'AH'}
 };
 const L = () => S.lang === 'en' ? 'en' : 'bn';
