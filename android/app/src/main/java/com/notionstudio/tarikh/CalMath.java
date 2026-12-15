@@ -80,6 +80,8 @@ public final class CalMath {
         }
         return toHijriRaw(n + hijriAdj);
     }
+    /** Umm al-Qura with no adjustment */
+    public static D toHijriPlain(long n) { return toHijriRaw(n); }
     private static synchronized D toHijriRaw(long x) {
         D c = cache.get(x);
         if (c != null) return c;

@@ -91,16 +91,32 @@ public final class Store {
         return s;
     }
 
-    /** Bangladesh Hijri data: the copy downloaded last, or the one built into the app, whichever is newer. */
+    /** Bangladesh Hijri data: the file (downloaded copy or the one built into the app, whichever is newer),
+     *  plus any months the app learned from the news that the file does not have yet. */
     static String bdJson(Context ctx) {
         String bundled = "{}";
         try (InputStream in = ctx.getAssets().open("public/data/hijri-bd.json")) { bundled = Sync.read(in); } catch (Exception ignored) {}
-        String saved = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("bdHijri", null);
-        if (saved == null) return bundled;
+        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String saved = p.getString("bdHijri", null), file = bundled;
+        if (saved != null) {
+            try {
+                String a = new JSONObject(saved).optString("updated", ""), b = new JSONObject(bundled).optString("updated", "");
+                if (a.compareTo(b) >= 0) file = saved;
+            } catch (Exception ignored) {}
+        }
         try {
-            String a = new JSONObject(saved).optString("updated", ""), b = new JSONObject(bundled).optString("updated", "");
-            return a.compareTo(b) >= 0 ? saved : bundled;
-        } catch (Exception e) { return bundled; }
+            JSONObject o = new JSONObject(file);
+            JSONArray months = o.optJSONArray("months");
+            if (months == null) { months = new JSONArray(); o.put("months", months); }
+            java.util.HashSet<String> have = new java.util.HashSet<>();
+            for (int i = 0; i < months.length(); i++) { JSONObject m = months.getJSONObject(i); have.add(m.optInt("y") + "-" + m.optInt("m")); }
+            JSONArray learned = new JSONArray(p.getString("bdLearned", "[]"));
+            for (int i = 0; i < learned.length(); i++) {
+                JSONObject m = learned.getJSONObject(i);
+                if (have.add(m.optInt("y") + "-" + m.optInt("m"))) months.put(m);
+            }
+            return o.toString();
+        } catch (Exception e) { return file; }
     }
 
     static int color(String hex, int def) { try { return Color.parseColor(hex); } catch (Exception e) { return def; } }

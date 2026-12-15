@@ -61,6 +61,19 @@ public final class Sync {
             } finally { if (c != null) c.disconnect(); }
             if (gotData) break;
         }
+        // Bangladesh moon-sighting news (Google News): learn new month starts by ourselves
+        HttpURLConnection n = null;
+        try {
+            n = (HttpURLConnection) new URL(NewsHijri.FEED).openConnection();
+            n.setConnectTimeout(4000); n.setReadTimeout(5000);
+            n.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Tarikh");
+            if (n.getResponseCode() == 200) {
+                net = true;
+                learn(ctx, NewsHijri.parse(read(n.getInputStream())));
+            }
+        } catch (Exception ignored) {
+        } finally { if (n != null) n.disconnect(); }
+
         SharedPreferences.Editor e = p.edit();
         if (net) {
             e.putLong("syncAt", System.currentTimeMillis()).putBoolean("syncOk", true);
@@ -73,6 +86,29 @@ public final class Sync {
         Result r = cached(ctx);
         r.ok = net;
         return r;
+    }
+
+    /** keeps learned months (newest 24) in prefs as a JSON array */
+    static void learn(Context ctx, java.util.List<NewsHijri.Month> months) {
+        if (months.isEmpty()) return;
+        SharedPreferences p = WidgetUpdater.prefs(ctx);
+        try {
+            org.json.JSONArray old = new org.json.JSONArray(p.getString("bdLearned", "[]"));
+            java.util.TreeMap<String, org.json.JSONObject> all = new java.util.TreeMap<>();
+            for (int i = 0; i < old.length(); i++) { org.json.JSONObject o = old.getJSONObject(i); all.put(o.optString("start"), o); }
+            for (NewsHijri.Month m : months) {
+                String start = java.time.LocalDate.ofEpochDay(m.start).toString();
+                java.util.Iterator<java.util.Map.Entry<String, org.json.JSONObject>> it = all.entrySet().iterator();
+                while (it.hasNext()) { org.json.JSONObject o = it.next().getValue(); if (o.optInt("y") == m.y && o.optInt("m") == m.m) it.remove(); }
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("y", m.y); o.put("m", m.m); o.put("start", start); o.put("sources", m.sources);
+                all.put(start, o);
+            }
+            org.json.JSONArray out = new org.json.JSONArray();
+            java.util.List<org.json.JSONObject> list = new java.util.ArrayList<>(all.values());
+            for (int i = Math.max(0, list.size() - 24); i < list.size(); i++) out.put(list.get(i));
+            p.edit().putString("bdLearned", out.toString()).apply();
+        } catch (Exception ignored) {}
     }
 
     static Result cached(Context ctx) {

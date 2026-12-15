@@ -16,8 +16,8 @@ Locally: `npm ci && npm run build:apk` (needs Node 24 and the Android SDK).
 
 Code: `www/cal.js` (calendar maths), `www/widget.js` (widget preview), `android/.../tarikh/` (CalMath, WidgetRenderer and the widget providers mirror the JS).
 
-## Internet update (v1.1)
-With internet the app checks the correct time (from the server's clock) and Bangladesh's announced Hijri months; without it everything runs from the phone.
-Hijri data: `www/data/hijri-bd.json` (built into the app). Online, the app reads the same file from this public repo
-(raw.githubusercontent.com, with jsDelivr as a backup).
-After each National Moon Sighting Committee announcement, add one line: `{"y": 1448, "m": 8, "start": "2027-01-10"}` (the English date of day 1) and change `"updated"`.
+## Internet update (v1.2)
+With internet the app checks the correct time (from the server's clock) and finds Bangladesh's Hijri month announcements by itself:
+it reads Google News headlines about the National Moon Sighting Committee and accepts a month only when at least two outlets give the
+same start date and it is within two days of the Umm al-Qura calendar (`NewsHijri.java`). Without internet everything runs from the phone.
+`www/data/hijri-bd.json` holds verified months built into the app; it is optional to update.
