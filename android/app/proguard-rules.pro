@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Tarikh: keep the app's own classes (widgets, receivers, plugin) and Capacitor's bridge
+-keep class com.notionstudio.tarikh.** { *; }
+-keep class com.getcapacitor.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-dontwarn com.getcapacitor.**
