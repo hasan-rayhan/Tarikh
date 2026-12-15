@@ -24,6 +24,21 @@ public class WidgetBridgePlugin extends Plugin {
         call.resolve();
     }
 
+    /** Checks the internet for Bangladesh Hijri data and the correct time; falls back to the phone. */
+    @PluginMethod
+    public void sync(PluginCall call) {
+        final Context ctx = getContext().getApplicationContext();
+        final boolean force = Boolean.TRUE.equals(call.getBoolean("force", false));
+        new Thread(() -> {
+            Sync.Result r = Sync.run(ctx, force);
+            JSObject o = new JSObject();
+            o.put("ok", r.ok); o.put("timeOk", r.timeOk); o.put("offsetMs", r.offsetMs); o.put("at", r.at);
+            o.put("hijri", Store.bdJson(ctx));
+            call.resolve(o);
+            WidgetUpdater.updateAll(ctx);
+        }).start();
+    }
+
     @PluginMethod
     public void pin(PluginCall call) {
         Context ctx = getContext();

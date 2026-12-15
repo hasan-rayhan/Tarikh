@@ -14,6 +14,15 @@ public abstract class BaseWidget extends AppWidgetProvider {
         Store s = Store.load(ctx);
         for (int id : ids) WidgetUpdater.update(ctx, mgr, s, type(), id);
         WidgetUpdater.scheduleMidnight(ctx);
+        final Context app = ctx.getApplicationContext();
+        final PendingResult pending = goAsync();
+        new Thread(() -> {
+            try {
+                long before = WidgetUpdater.prefs(app).getLong("syncAt", 0);
+                Sync.Result r = Sync.run(app, false);
+                if (r.ok && r.at != before) WidgetUpdater.updateAll(app);
+            } finally { if (pending != null) pending.finish(); }
+        }).start();
     }
 
     @Override

@@ -16,6 +16,7 @@ public class WidgetReceiver extends BroadcastReceiver {
                 if (WidgetUpdater.ACTION_NAV.equals(action)) {
                     WidgetUpdater.navigate(ctx, intent.getIntExtra(WidgetUpdater.EXTRA_ID, 0), intent.getIntExtra(WidgetUpdater.EXTRA_DELTA, 0));
                 } else if (WidgetUpdater.anyWidgets(ctx)) {
+                    Sync.run(ctx, false); // internet time + Hijri data, if online (5 s timeout)
                     if (WidgetUpdater.ACTION_MIDNIGHT.equals(action) || Intent.ACTION_DATE_CHANGED.equals(action)) WidgetUpdater.newDay(ctx);
                     else WidgetUpdater.updateAll(ctx);
                 }

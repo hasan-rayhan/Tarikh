@@ -3,6 +3,7 @@ package com.notionstudio.tarikh;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONArray;
@@ -59,10 +60,24 @@ public final class Store {
             s.weekStart = o.optInt("weekStart", 6);
             s.holidays = o.optBoolean("holidays", true);
             adj = o.optInt("hijriAdj", -1);
+            CalMath.setUseBd(o.optBoolean("hijriAuto", true));
             JSONObject w = o.optJSONObject("widgets");
             if (w != null) s.widgets = w;
         } catch (Exception ignored) {}
         CalMath.setHijriAdj(adj);
+        try {
+            JSONArray ms = new JSONObject(bdJson(ctx)).getJSONArray("months");
+            List<int[]> rows = new ArrayList<>();
+            for (int i = 0; i < ms.length(); i++) {
+                JSONObject m = ms.getJSONObject(i);
+                String[] d = m.optString("start").split("-");
+                if (d.length != 3) continue;
+                rows.add(new int[]{m.optInt("y"), m.optInt("m"), Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])});
+            }
+            CalMath.setBdMonths(rows);
+        } catch (Exception ignored) { CalMath.setBdMonths(new ArrayList<>()); }
+        long off = Sync.validOffset(ctx);
+        CalMath.setClockOffset(off == Long.MIN_VALUE ? 0 : off);
         try {
             JSONArray a = new JSONArray(p.getString("events", "[]"));
             for (int i = 0; i < a.length(); i++) {
@@ -74,6 +89,18 @@ public final class Store {
             }
         } catch (Exception ignored) {}
         return s;
+    }
+
+    /** Bangladesh Hijri data: the copy downloaded last, or the one built into the app, whichever is newer. */
+    static String bdJson(Context ctx) {
+        String bundled = "{}";
+        try (InputStream in = ctx.getAssets().open("public/data/hijri-bd.json")) { bundled = Sync.read(in); } catch (Exception ignored) {}
+        String saved = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("bdHijri", null);
+        if (saved == null) return bundled;
+        try {
+            String a = new JSONObject(saved).optString("updated", ""), b = new JSONObject(bundled).optString("updated", "");
+            return a.compareTo(b) >= 0 ? saved : bundled;
+        } catch (Exception e) { return bundled; }
     }
 
     static int color(String hex, int def) { try { return Color.parseColor(hex); } catch (Exception e) { return def; } }

@@ -2,7 +2,12 @@ package com.notionstudio.tarikh;
 
 import android.icu.util.IslamicCalendar;
 import android.icu.util.TimeZone;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.HashMap;
 
 /** Same calendar maths as www/cal.js. A date is a "day number": days since 1970-01-01. */
@@ -12,7 +17,10 @@ public final class CalMath {
     public static final class D { public final int y, m, d; D(int y, int m, int d) { this.y = y; this.m = m; this.d = d; } }
 
     public static long dayNum(int y, int m, int d) { return LocalDate.of(y, m, d).toEpochDay(); }
-    public static long todayNum() { return LocalDate.now().toEpochDay(); }
+    private static volatile long clockOffset = 0; // ms added to the phone clock (internet time)
+    public static void setClockOffset(long ms) { clockOffset = ms; }
+    public static long nowMillis() { return System.currentTimeMillis() + clockOffset; }
+    public static long todayNum() { return Instant.ofEpochMilli(nowMillis()).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay(); }
     public static D fromDayNum(long n) { LocalDate t = LocalDate.ofEpochDay(n); return new D(t.getYear(), t.getMonthValue(), t.getDayOfMonth()); }
     /** 0 = Sunday ... 6 = Saturday, as in JavaScript */
     public static int weekday(long n) { return LocalDate.ofEpochDay(n).getDayOfWeek().getValue() % 7; }
@@ -35,8 +43,44 @@ public final class CalMath {
     private static int hijriAdj = 0;
     private static final HashMap<Long, D> cache = new HashMap<>();
     public static synchronized void setHijriAdj(int a) { if (a != hijriAdj) { hijriAdj = a; } }
+    /* Bangladesh moon-sighting data (same rules as cal.js) */
+    private static final class Bd { int y, m, adj; long start; }
+    private static final List<Bd> bd = new ArrayList<>();
+    private static boolean useBd = true;
+    public static synchronized void setUseBd(boolean v) { useBd = v; }
+    public static synchronized boolean usingBd() { return useBd && !bd.isEmpty(); }
+    /** months: {y, m, startYear, startMonth, startDay} rows */
+    public static synchronized void setBdMonths(List<int[]> months) {
+        bd.clear();
+        for (int[] r : months) {
+            try {
+                Bd e = new Bd(); e.y = r[0]; e.m = r[1]; e.start = dayNum(r[2], r[3], r[4]);
+                Integer a = rawAdjFor(e);
+                if (a != null) { e.adj = a; bd.add(e); }
+            } catch (Exception ignored) {}
+        }
+        Collections.sort(bd, (a, b) -> Long.compare(a.start, b.start));
+    }
+    private static Integer rawAdjFor(Bd e) {
+        int[] order = {0, 1, -1, 2, -2, 3, -3};
+        for (int a : order) { D h = toHijriRaw(e.start + a); if (h.y == e.y && h.m == e.m && h.d == 1) return a; }
+        return null;
+    }
     public static synchronized D toHijri(long n) {
-        long x = n + hijriAdj;
+        if (useBd && !bd.isEmpty()) {
+            int i = bd.size() - 1;
+            while (i >= 0 && bd.get(i).start > n) i--;
+            Bd e = bd.get(Math.max(i, 0));
+            if (i >= 0 && i + 1 < bd.size()) {
+                Bd nx = bd.get(i + 1);
+                int wy = e.m == 12 ? e.y + 1 : e.y, wm = e.m == 12 ? 1 : e.m + 1;
+                if (nx.y == wy && nx.m == wm && n < nx.start) return new D(e.y, e.m, (int) (n - e.start + 1));
+            }
+            return toHijriRaw(n + e.adj);
+        }
+        return toHijriRaw(n + hijriAdj);
+    }
+    private static synchronized D toHijriRaw(long x) {
         D c = cache.get(x);
         if (c != null) return c;
         IslamicCalendar cal = new IslamicCalendar(TimeZone.GMT_ZONE);

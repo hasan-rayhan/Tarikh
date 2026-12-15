@@ -1,0 +1,109 @@
+package com.notionstudio.tarikh;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONObject;
+
+/** Internet update: Bangladesh Hijri months (a small public JSON file) and the correct time (the server's Date header).
+ *  Without internet everything keeps working from the phone. */
+public final class Sync {
+    private Sync() {}
+
+    static final String[] URLS = {
+        "https://raw.githubusercontent.com/hasan-rayhan/Tarikh-data/main/hijri-bd.json",
+        "https://raw.githubusercontent.com/hasan-rayhan/Tarikh/main/www/data/hijri-bd.json"
+    };
+    static final long MIN_GAP = 3 * 3600_000L;
+
+    public static final class Result { public boolean ok, timeOk; public long offsetMs, at; }
+
+    /** Runs on a background thread. Returns quickly from the cache if synced recently (unless forced). */
+    public static synchronized Result run(Context ctx, boolean force) {
+        SharedPreferences p = WidgetUpdater.prefs(ctx);
+        long last = p.getLong("syncTry", 0);
+        if (!force && System.currentTimeMillis() - last < MIN_GAP && System.currentTimeMillis() >= last) return cached(ctx);
+        p.edit().putLong("syncTry", System.currentTimeMillis()).apply();
+
+        boolean net = false, timeSet = false, gotData = false; long offset = 0;
+        for (String u : URLS) {
+            HttpURLConnection c = null;
+            try {
+                long t0 = System.currentTimeMillis();
+                c = (HttpURLConnection) new URL(u).openConnection();
+                c.setConnectTimeout(4000); c.setReadTimeout(4000); c.setUseCaches(false);
+                c.setRequestProperty("Cache-Control", "no-cache");
+                int code = c.getResponseCode();
+                long t1 = System.currentTimeMillis();
+                net = true;
+                long server = c.getDate();
+                if (!timeSet && server > 0) {
+                    offset = server + 500 - (t0 + t1) / 2;           // Date header has 1 s resolution
+                    if (Math.abs(offset) < 90_000) offset = 0;        // ignore tiny differences
+                    timeSet = true;
+                }
+                if (code == 200) {
+                    String body = read(c.getInputStream());
+                    JSONObject o = new JSONObject(body);
+                    if (o.optJSONArray("months") != null && o.optJSONArray("months").length() > 0) {
+                        String cur = Store.bdJson(ctx);
+                        String curUpd = "";
+                        try { curUpd = new JSONObject(cur).optString("updated", ""); } catch (Exception ignored) {}
+                        if (o.optString("updated", "").compareTo(curUpd) >= 0) p.edit().putString("bdHijri", body).apply();
+                        gotData = true;
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally { if (c != null) c.disconnect(); }
+            if (gotData) break;
+        }
+        SharedPreferences.Editor e = p.edit();
+        if (net) {
+            e.putLong("syncAt", System.currentTimeMillis()).putBoolean("syncOk", true);
+            if (timeSet) e.putBoolean("timeOk", true).putLong("clockOffset", offset)
+                .putLong("clockWall", System.currentTimeMillis()).putLong("clockElapsed", SystemClock.elapsedRealtime());
+        } else {
+            e.putBoolean("syncOk", false);
+        }
+        e.apply();
+        Result r = cached(ctx);
+        r.ok = net;
+        return r;
+    }
+
+    static Result cached(Context ctx) {
+        SharedPreferences p = WidgetUpdater.prefs(ctx);
+        Result r = new Result();
+        r.ok = p.getBoolean("syncOk", false);
+        r.at = p.getLong("syncAt", 0);
+        long off = validOffset(ctx);
+        r.timeOk = off != Long.MIN_VALUE;
+        r.offsetMs = r.timeOk ? off : 0;
+        return r;
+    }
+
+    /** The internet-time correction, or Long.MIN_VALUE if unknown or no longer valid
+     *  (phone restarted, or its clock was changed since we checked). */
+    static long validOffset(Context ctx) {
+        SharedPreferences p = WidgetUpdater.prefs(ctx);
+        if (!p.getBoolean("timeOk", false)) return Long.MIN_VALUE;
+        long el0 = p.getLong("clockElapsed", -1), wall0 = p.getLong("clockWall", 0);
+        long el = SystemClock.elapsedRealtime(), wall = System.currentTimeMillis();
+        if (el0 < 0 || el < el0) return Long.MIN_VALUE;                        // rebooted
+        if (Math.abs((wall - wall0) - (el - el0)) > 120_000) return Long.MIN_VALUE; // clock changed by hand
+        if (el - el0 > 14L * 86400_000L) return Long.MIN_VALUE;                // too old
+        return p.getLong("clockOffset", 0);
+    }
+
+    static String read(InputStream in) throws java.io.IOException {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192]; int n;
+        while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > 512 * 1024) break; }
+        in.close();
+        return b.toString("UTF-8");
+    }
+}

@@ -6,7 +6,9 @@
 
   function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / DAY); }
   function fromDayNum(n) { var t = new Date(n * DAY); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), w: t.getUTCDay() }; }
-  function todayNum() { var t = new Date(); return dayNum(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+  var clockOffset = 0; // ms to add to the phone clock (from internet time)
+  function now() { return new Date(Date.now() + clockOffset); }
+  function todayNum() { var t = now(); return dayNum(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
   function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
 
   /* ---- Bangla (Bangladesh revised calendar, revised 2019) ----
@@ -59,7 +61,45 @@
     return r;
   }
   var hijriAdj = 0; // days; Bangladesh often runs one day behind Saudi Arabia
-  function toHijri(n) { return toHijriRaw(n + hijriAdj); }
+
+  /* Bangladesh moon-sighting data: the day each Hijri month began in Bangladesh.
+     Months covered by two consecutive entries are taken exactly; other dates use
+     Umm al-Qura shifted to line up with the nearest announced month. */
+  var bd = [], useBd = true;
+  function rawAdjFor(e) {
+    for (var a = 0; a <= 3; a = a > 0 ? -a : 1 - a) { // 0, 1, -1, 2, -2, 3, -3
+      var h = toHijriRaw(e.start + a);
+      if (h.y === e.y && h.m === e.m && h.d === 1) return a;
+    }
+    return null;
+  }
+  function setBdMonths(list) {
+    bd = [];
+    (list || []).forEach(function (x) {
+      var p = String(x.start || '').split('-');
+      if (p.length !== 3 || !(x.y > 0) || !(x.m >= 1 && x.m <= 12)) return;
+      var e = { y: +x.y, m: +x.m, start: dayNum(+p[0], +p[1], +p[2]) };
+      e.adj = rawAdjFor(e);
+      if (e.adj !== null) bd.push(e);
+    });
+    bd.sort(function (a, b) { return a.start - b.start; });
+  }
+  function nextMonth(e) { return e.m === 12 ? { y: e.y + 1, m: 1 } : { y: e.y, m: e.m + 1 }; }
+  function toHijri(n) {
+    if (useBd && bd.length) {
+      var i = bd.length - 1;
+      while (i >= 0 && bd[i].start > n) i--;
+      var e = bd[Math.max(i, 0)];
+      if (i >= 0 && i + 1 < bd.length) {
+        var nx = bd[i + 1], want = nextMonth(e);
+        if (nx.y === want.y && nx.m === want.m && n < nx.start) return { y: e.y, m: e.m, d: n - e.start + 1 };
+      }
+      return toHijriRaw(n + e.adj);
+    }
+    return toHijriRaw(n + hijriAdj);
+  }
+  /* last month in the data, for showing where the data reaches */
+  function bdLast() { return bd.length ? bd[bd.length - 1] : null; }
   function fromHijri(y, m, d) {
     var est = Math.round((y - 1) * 354.36707 + (m - 1) * 29.530589 + d) - 492148 - 1; // rough day number
     for (var k = -45; k <= 45; k++) {
@@ -115,6 +155,9 @@
     toBangla: toBangla, fromBangla: fromBangla, toHijri: toHijri, fromHijri: fromHijri,
     toCal: toCal, fromCal: fromCal, monthSpan: monthSpan, banglaLengths: banglaLengths,
     setHijriAdj: function (a) { hijriAdj = a | 0; }, getHijriAdj: function () { return hijriAdj; },
+    setBdMonths: setBdMonths, setUseBd: function (v) { useBd = !!v; }, bdLast: bdLast, bdCount: function () { return bd.length; },
+    usingBd: function () { return useBd && bd.length > 0; },
+    setClockOffset: function (ms) { clockOffset = +ms || 0; }, getClockOffset: function () { return clockOffset; }, now: now,
     hasUmmAlQura: !!hijriFmt,
     N: N, ERA: ERA, WEEK: WEEK, WEEK_S: WEEK_S, SEASON: SEASON,
     digits: digits, monthName: monthName, format: format,
