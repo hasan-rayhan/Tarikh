@@ -15,8 +15,8 @@ public final class Sync {
     private Sync() {}
 
     static final String[] URLS = {
-        "https://raw.githubusercontent.com/hasan-rayhan/Tarikh-data/main/hijri-bd.json",
-        "https://raw.githubusercontent.com/hasan-rayhan/Tarikh/main/www/data/hijri-bd.json"
+        "https://raw.githubusercontent.com/hasan-rayhan/Tarikh/main/www/data/hijri-bd.json",
+        "https://cdn.jsdelivr.net/gh/hasan-rayhan/Tarikh@main/www/data/hijri-bd.json"
     };
     static final long MIN_GAP = 3 * 3600_000L;
 

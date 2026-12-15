@@ -18,6 +18,6 @@ Code: `www/cal.js` (calendar maths), `www/widget.js` (widget preview), `android/
 
 ## Internet update (v1.1)
 With internet the app checks the correct time (from the server's clock) and Bangladesh's announced Hijri months; without it everything runs from the phone.
-Hijri data: `www/data/hijri-bd.json` (built into the app). Online, the app reads the same file from
-`https://raw.githubusercontent.com/hasan-rayhan/Tarikh-data/main/hijri-bd.json` (a small public repo), or from this repo's `www/data/hijri-bd.json` if this repo is public.
+Hijri data: `www/data/hijri-bd.json` (built into the app). Online, the app reads the same file from this public repo
+(raw.githubusercontent.com, with jsDelivr as a backup).
 After each National Moon Sighting Committee announcement, add one line: `{"y": 1448, "m": 8, "start": "2027-01-10"}` (the English date of day 1) and change `"updated"`.
