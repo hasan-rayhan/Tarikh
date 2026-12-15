@@ -320,7 +320,7 @@ const TX = {
   settings:'সেটিংস',lang:'অ্যাপের ভাষা',appTheme:'অ্যাপের থিম',light:'আলো',dark:'অন্ধকার',auto:'ফোনের মতো',
   weekStart:'সপ্তাহ শুরু',hAdj:'হিজরি তারিখ সমন্বয়',hAdjD:'বাংলাদেশে সাধারণত সৌদি আরবের এক দিন পরে মাস শুরু হয়। চাঁদ দেখার ঘোষণা অনুযায়ী এক দিন আগে-পিছে করুন।',
   hAdjV:a=>a===0?'উম্মুল কুরা (সৌদি)':(a>0?'+':'−')+D(Math.abs(a))+' দিন',showHol:'দিবস ও ধর্মীয় দিন দেখান',showHolD:'জাতীয় দিবস, পহেলা বৈশাখ, ঈদ ইত্যাদি',
-  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.৪',close:'বন্ধ করুন',
+  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.৫',close:'বন্ধ করুন',
   eraEn:'খ্রিস্টাব্দ',eraBn:'বঙ্গাব্দ',eraHj:'হিজরি',
   myEv:'আমার ইভেন্ট',holList:'ছুটির তালিকা',hGov:'সরকারি',hOpt:'ঐচ্ছিক',hAll:'সব',tG:'সাধারণ ছুটি',tE:'নির্বাহী আদেশে',tO:'ঐচ্ছিক',tP:'সরকারি ছুটি',hGoogle:y=>`${D(y)} সালের তালিকা Google-এর বাংলাদেশ ছুটির ক্যালেন্ডার থেকে নিজে থেকে নেওয়া। সাধারণ আর নির্বাহী আদেশের ছুটি আলাদা করা নেই, ঐচ্ছিক ছুটিও নেই।`,
   rel:{muslim:'মুসলিম',hindu:'হিন্দু',christian:'খ্রিস্টান',buddhist:'বৌদ্ধ',ethnic:'ক্ষুদ্র নৃ-গোষ্ঠী'},moon:'চাঁদ দেখা সাপেক্ষে',weekendTag:'সাপ্তাহিক ছুটির দিন',
@@ -357,7 +357,7 @@ const TX = {
   settings:'Settings',lang:'App language',appTheme:'App theme',light:'Light',dark:'Dark',auto:'Like phone',
   weekStart:'Week starts on',hAdj:'Hijri date adjustment',hAdjD:'In Bangladesh months usually start a day after Saudi Arabia. Move a day either way to match the moon-sighting announcement.',
   hAdjV:a=>a===0?'Umm al-Qura (Saudi)':(a>0?'+':'−')+Math.abs(a)+(Math.abs(a)===1?' day':' days'),showHol:'Show national & religious days',showHolD:'National days, Pohela Boishakh, Eid and more',
-  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.4',close:'Close',
+  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.5',close:'Close',
   eraEn:'AD',eraBn:'BS',eraHj:'AH',
   myEv:'My events',holList:'Holidays',hGov:'Government',hOpt:'Optional',hAll:'All',tG:'Public holiday',tE:'Executive order',tO:'Optional',tP:'Government holiday',hGoogle:y=>`The ${y} list was picked up automatically from Google's Bangladesh holiday calendar. It doesn't separate public and executive-order days and has no optional holidays.`,
   rel:{muslim:'Muslim',hindu:'Hindu',christian:'Christian',buddhist:'Buddhist',ethnic:'Ethnic groups'},moon:'Subject to moon sighting',weekendTag:'Weekend',
@@ -847,6 +847,10 @@ async function loadHolidays(){
   let best = null;
   try { const r = await fetch('data/holidays-bd.json'); if (r.ok) best = await r.json(); } catch (e) {}
   const cached = load('tc.hol', null);
+  if (cached && cached.years && best && best.years) {
+    // a year from Google never replaces a year the built-in list has
+    Object.keys(cached.sources || {}).forEach(y => { if (best.years[y]) { cached.years[y] = best.years[y]; delete cached.sources[y]; } });
+  }
   if (cached && (!best || String(cached.updated) >= String(best.updated))) best = cached;
   if (best) Holidays.load(best);
 }
@@ -892,6 +896,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
   const q = new URLSearchParams(location.search).get('tab'); if (q && TABS.includes(q)) go(q);
 })();
 window.addEventListener('resize', () => { if (TAB === 'widgets') drawPreview(); });
+/* Android back button: close a sheet, then go back to Today; on Today let the app close */
+window.__tarikhBack = () => {
+  if ($('#scrim').classList.contains('open')) { closeSheet(); return true; }
+  if (TAB === 'events' && evMode === 'hol') { evMode = 'mine'; go('today'); return true; }
+  if (TAB !== 'today') { go('today'); return true; }
+  return false;
+};
 </script>
 </body>
 </html>

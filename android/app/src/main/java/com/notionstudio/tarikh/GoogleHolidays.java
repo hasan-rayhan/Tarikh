@@ -20,6 +20,17 @@ public final class GoogleHolidays {
 
     static final class Ev { long day; String summary = "", desc = ""; int len = 1; }
 
+    private static final String[][] BN_RULES = {{"fitr|holiday", "ঈদুল ফিতরের ছুটি"},{"fitr", "ঈদুল ফিতর"},{"adha|holiday", "ঈদুল আজহার ছুটি"},{"azha|holiday", "ঈদুল আজহার ছুটি"},{"adha", "ঈদুল আজহা"},{"azha", "ঈদুল আজহা"},{"milad", "ঈদে মিলাদুন্নবী (সা.)"},{"prophet", "ঈদে মিলাদুন্নবী (সা.)"},{"barat", "শবে বরাত"},{"qadr", "শবে কদর"},{"meraj", "শবে মেরাজ"},{"miraj", "শবে মেরাজ"},{"ashura", "আশুরা"},{"jumatul", "জুমাতুল বিদা"},{"jamatul", "জুমাতুল বিদা"},{"bidah", "জুমাতুল বিদা"},{"mother language", "শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস"},{"martyr", "শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস"},{"shaheed", "শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস"},{"independence", "স্বাধীনতা ও জাতীয় দিবস"},{"bengali|new year", "বাংলা নববর্ষ"},{"bangla|new year", "বাংলা নববর্ষ"},{"boishakh", "বাংলা নববর্ষ"},{"new year", "ইংরেজি নববর্ষ"},{"may day", "মে দিবস"},{"labour", "মে দিবস"},{"buddha", "বুদ্ধপূর্ণিমা"},{"janmashtami", "জন্মাষ্টমী"},{"dashami", "দুর্গাপূজা (বিজয়া দশমী)"},{"navami", "দুর্গাপূজা (মহানবমী)"},{"durga", "দুর্গাপূজা"},{"victory", "বিজয় দিবস"},{"christmas", "যিশু খ্রিষ্টের জন্মদিন (বড়দিন)"},{"uprising", "জুলাই গণঅভ্যুত্থান দিবস"},{"july", "জুলাই গণঅভ্যুত্থান দিবস"},{"revolution", "জাতীয় বিপ্লব ও সংহতি দিবস"},{"solidarity", "জাতীয় বিপ্লব ও সংহতি দিবস"},{"chaitra", "চৈত্র সংক্রান্তি"},{"bank holiday", "ব্যাংক হলিডে"}};
+    /** Bangla name for an English holiday name, or null */
+    public static String bnName(String en) {
+        if (en == null) return null;
+        String l = en.toLowerCase(java.util.Locale.ROOT);
+        outer:
+        for (String[] r : BN_RULES) { for (String k : r[0].split("\\|")) if (!l.contains(k)) continue outer; return r[1]; }
+        return null;
+    }
+    static boolean latin(String s) { for (char c : s.toCharArray()) if (c > 127) return false; return true; }
+
     static List<Ev> parse(String ics) {
         List<Ev> out = new ArrayList<>();
         if (ics == null) return out;
@@ -75,7 +86,8 @@ public final class GoogleHolidays {
                 long n = e.day + i;
                 CalMath.D g = CalMath.fromDayNum(n);
                 if (g.y < fromYear) continue;
-                String bn = bnByDay.getOrDefault(n, e.summary);
+                String bn = bnByDay.get(n);
+                if (bn == null || latin(bn)) { String m = bnName(e.summary); bn = m != null ? m : e.summary; }
                 StringBuilder o = new StringBuilder("{\"d\":").append(q(String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", g.y, g.m, g.d)))
                     .append(",\"n\":").append(q(bn)).append(",\"en\":").append(q(e.summary)).append(",\"t\":\"p\"");
                 String lo = (e.summary + " " + bn).toLowerCase(java.util.Locale.ROOT);

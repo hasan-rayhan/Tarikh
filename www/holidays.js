@@ -8,8 +8,22 @@
   var C = root.Cal;
   var data = { years: {} }, cache = {};
 
+  /* Bangla name for an English holiday name (Google's calendar gives English names) */
+  var BN_RULES = [[['fitr','holiday'],'ঈদুল ফিতরের ছুটি'],[['fitr'],'ঈদুল ফিতর'],[['adha','holiday'],'ঈদুল আজহার ছুটি'],[['azha','holiday'],'ঈদুল আজহার ছুটি'],[['adha'],'ঈদুল আজহা'],[['azha'],'ঈদুল আজহা'],[['milad'],'ঈদে মিলাদুন্নবী (সা.)'],[['prophet'],'ঈদে মিলাদুন্নবী (সা.)'],[['barat'],'শবে বরাত'],[['qadr'],'শবে কদর'],[['meraj'],'শবে মেরাজ'],[['miraj'],'শবে মেরাজ'],[['ashura'],'আশুরা'],[['jumatul'],'জুমাতুল বিদা'],[['jamatul'],'জুমাতুল বিদা'],[['bidah'],'জুমাতুল বিদা'],[['mother language'],'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস'],[['martyr'],'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস'],[['shaheed'],'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস'],[['independence'],'স্বাধীনতা ও জাতীয় দিবস'],[['bengali','new year'],'বাংলা নববর্ষ'],[['bangla','new year'],'বাংলা নববর্ষ'],[['boishakh'],'বাংলা নববর্ষ'],[['new year'],'ইংরেজি নববর্ষ'],[['may day'],'মে দিবস'],[['labour'],'মে দিবস'],[['buddha'],'বুদ্ধপূর্ণিমা'],[['janmashtami'],'জন্মাষ্টমী'],[['dashami'],'দুর্গাপূজা (বিজয়া দশমী)'],[['navami'],'দুর্গাপূজা (মহানবমী)'],[['durga'],'দুর্গাপূজা'],[['victory'],'বিজয় দিবস'],[['christmas'],'যিশু খ্রিষ্টের জন্মদিন (বড়দিন)'],[['uprising'],'জুলাই গণঅভ্যুত্থান দিবস'],[['july'],'জুলাই গণঅভ্যুত্থান দিবস'],[['revolution'],'জাতীয় বিপ্লব ও সংহতি দিবস'],[['solidarity'],'জাতীয় বিপ্লব ও সংহতি দিবস'],[['chaitra'],'চৈত্র সংক্রান্তি'],[['bank holiday'],'ব্যাংক হলিডে']];
+  function bnName(en) {
+    var l = String(en || '').toLowerCase();
+    for (var i = 0; i < BN_RULES.length; i++) if (BN_RULES[i][0].every(function (k) { return l.indexOf(k) >= 0; })) return BN_RULES[i][1];
+    return null;
+  }
+  var LATIN = /^[\x00-\x7F]*$/;
   function load(json) {
-    try { var o = typeof json === 'string' ? JSON.parse(json) : json; if (o && o.years) { data = o; cache = {}; return true; } } catch (e) {}
+    try {
+      var o = typeof json === 'string' ? JSON.parse(json) : json;
+      if (o && o.years) {
+        Object.keys(o.years).forEach(function (y) { (o.years[y] || []).forEach(function (e) { if (!e.n || LATIN.test(e.n)) e.n = bnName(e.en || e.n) || e.n || e.en; }); });
+        data = o; cache = {}; return true;
+      }
+    } catch (e) {}
     return false;
   }
   function parseDay(s) { var p = String(s).split('-'); return C.dayNum(+p[0], +p[1], +p[2]); }

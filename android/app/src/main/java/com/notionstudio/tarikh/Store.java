@@ -139,13 +139,11 @@ public final class Store {
             JSONObject o = new JSONObject(base);
             JSONObject years = o.optJSONObject("years");
             if (years == null) { years = new JSONObject(); o.put("years", years); }
-            JSONObject partial = o.optJSONObject("partial");
             JSONObject g = new JSONObject(p.getString("holidaysGoogle", "{}"));
             JSONObject sources = new JSONObject();
             for (java.util.Iterator<String> it = g.keys(); it.hasNext(); ) {
                 String y = it.next();
-                boolean have = years.optJSONArray(y) != null && (partial == null || !partial.optBoolean(y, false));
-                if (!have) { years.put(y, g.getJSONArray(y)); sources.put(y, "google"); if (partial != null) partial.remove(y); }
+                if (years.optJSONArray(y) == null) { years.put(y, g.getJSONArray(y)); sources.put(y, "google"); }
             }
             o.put("sources", sources);
             return o.toString();

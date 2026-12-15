@@ -65,7 +65,8 @@ public final class HolidayStore {
             for (int i = 0; i < a.length(); i++) {
                 try {
                     JSONObject o = a.getJSONObject(i);
-                    H h = new H(); h.name = o.optString("n"); h.nameEn = o.optString("en"); h.type = o.optString("t"); h.rel = o.optString("r", "");
+                    H h = new H(); h.name = o.optString("n"); h.nameEn = o.optString("en");
+                    if (h.name.isEmpty() || GoogleHolidays.latin(h.name)) { String m = GoogleHolidays.bnName(h.nameEn.isEmpty() ? h.name : h.nameEn); if (m != null) h.name = m; } h.type = o.optString("t"); h.rel = o.optString("r", "");
                     JSONArray hj = o.optJSONArray("hj");
                     if (hj != null) { h.hm = hj.optInt(0); h.hd = hj.optInt(1); }
                     h.off = o.optInt("off", 0); h.rule = o.optString("rule", "");
