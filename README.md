@@ -28,3 +28,12 @@ Holidays tied to the Hijri calendar move with Bangladesh's moon sighting. For a 
 New years are added automatically: when a year is missing from this file, the app reads Google's public "Holidays in Bangladesh" calendar
 (`GoogleHolidays.java`) and uses that year once it looks complete (12+ public holidays incl. 26 March and 16 December).
 The app also reads the newest copy of this file from this repo.
+
+## v1.6
+- Morning reminders for events and holidays (optional day-before reminder), notification permission asked on Android 13+
+- Backup/restore events (copy/paste), copy a date in all three calendars from the day sheet
+- See-through widget style (text with shadow), weekly day off setting (Friday, or Friday and Saturday)
+- Widget tap opens the matching tab; today widget shows the next government holiday when there is no event
+- Repeating events on a day a month lacks (29 Feb, 31st, Hijri 30) fall on the month's last day
+- Smoother UI: tab and month transitions, press feedback
+- Tests: `node tests/logic.test.js`

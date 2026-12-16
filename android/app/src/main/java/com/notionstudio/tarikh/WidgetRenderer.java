@@ -38,12 +38,13 @@ public final class WidgetRenderer {
     /* ---------- text kit: sizes in dp, scaled by k; Bangla digits in Tiro Bangla, Arabic in Amiri ---------- */
     private static final class Kit {
         final Canvas c; final float k; final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        boolean shadow; // see-through style: a soft shadow keeps text readable on any wallpaper
         Kit(Canvas c, float k) { this.c = c; this.k = k; }
 
         static int cls(char ch) {
             if (ch >= '০' && ch <= '৯') return 1;
             if ((ch >= '؀' && ch <= 'ۿ') || (ch >= 'ݐ' && ch <= 'ݿ') || (ch >= 'ﭐ' && ch <= '﷿') || (ch >= 'ﹰ' && ch <= '﻿')) return 2;
-            if (Character.isWhitespace(ch) || ch == '·' || ch == '–' || ch == '+' || ch == ',' || ch == '(' || ch == ')' || ch == '•' || ch == '●' || ch == '…') return -1;
+            if (ch == ' ' || ch == '\u00A0') return -1; // only spaces stay with the current run; Tiro Bangla has digits only
             return 0;
         }
         static List<int[]> runs(String s) {
@@ -73,12 +74,14 @@ public final class WidgetRenderer {
             float wd = w(s, size, weight);
             float x0 = align == 1 ? x - wd / 2 : align == 2 ? x - wd : x;
             p.setTextSize(size * k); p.setColor(color); p.setStyle(Paint.Style.FILL);
+            if (shadow) p.setShadowLayer(Math.max(1.5f, size * 0.18f) * k, 0, 0.8f * k, 0x99000000);
             float px = x0 * k;
             for (int[] r : runs(s)) {
                 face(r[2], weight);
                 c.drawText(s, r[0], r[1], px, y * k, p);
                 px += p.measureText(s, r[0], r[1]);
             }
+            if (shadow) p.clearShadowLayer();
             return wd;
         }
         float fit(String s, float size, int weight, float maxW) { float wd = w(s, size, weight); return wd <= maxW ? size : Math.max(6, size * maxW / wd); }
@@ -122,6 +125,26 @@ public final class WidgetRenderer {
         for (String c : ORDER) if (!c.equals(st.primary) && st.shows(c)) l.add(c);
         return l;
     }
+    /** "বিজয় দিবস · আগামীকাল" for the next government holiday within 60 days (as in widget.js) */
+    private String nextHol() {
+        if (!st.events) return null;
+        for (long n = today + 1; n <= today + 60; n++) {
+            for (HolidayStore.H h : s.gov.on(n)) if (h.isPublic()) {
+                long d = n - today; boolean en = "en".equals(lang);
+                String when = d == 1 ? (en ? "Tomorrow" : "আগামীকাল") : (en ? "In " + d + " days" : CalMath.digits(d, "bn") + " দিন পর");
+                return shortName("en".equals(lang) ? h.nameEn : h.name) + " · " + when;
+            }
+        }
+        return null;
+    }
+
+    /** "যিশু খ্রিষ্টের জন্মদিন (বড়দিন)" → "বড়দিন", "দুর্গাপূজা (বিজয়া দশমী)" → "দুর্গাপূজা" (as in widget.js) */
+    static String shortName(String t) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(.*?)\\s*\\(([^)]*)\\)\\s*$").matcher(t);
+        if (!m.find()) return t;
+        return m.group(1).length() > 14 && m.group(2).length() <= 12 ? m.group(2) : m.group(1);
+    }
+
     private List<Store.Ev> evs(long n) { return st.events ? s.eventsOn(n) : new ArrayList<>(); }
 
     /* ---------- entry ---------- */
@@ -130,7 +153,8 @@ public final class WidgetRenderer {
         Store.Style st = store.style(type);
         Bitmap bmp = Bitmap.createBitmap(Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k)), Bitmap.Config.ARGB_8888);
         Kit kit = new Kit(new Canvas(bmp), k);
-        kit.rrect(0, 0, W, H, st.radius, alpha(st.bg, st.opacity / 100f));
+        if (st.opacity > 0) kit.rrect(0, 0, W, H, st.radius, alpha(st.bg, st.opacity / 100f));
+        kit.shadow = st.shadow;
         WidgetRenderer r = new WidgetRenderer(store, st);
         if ("month".equals(type)) r.month(kit, W, H, monthAnchor);
         else if ("strip".equals(type)) r.strip(kit, W, H);
@@ -164,7 +188,7 @@ public final class WidgetRenderer {
         long n = today; int w = CalMath.weekday(n); float pad = 14;
         List<String> cals = shown(); String P = cals.get(0); CalMath.D pc = CalMath.toCal(P, n);
         List<Store.Ev> ev = evs(n);
-        String wk = CalMath.week(w, lang, false); int wkColor = w == 5 ? FRI : st.sub;
+        String wk = CalMath.week(w, lang, false); int wkColor = s.isWeekend(w) ? FRI : st.sub;
         String monthLine = CalMath.monthName(P, pc.m, langFor(P)) + " " + num(pc.y, P);
         boolean horiz = W >= 1.7f * H && W >= 200 && cals.size() > 1;
         if (horiz) {
@@ -183,6 +207,7 @@ public final class WidgetRenderer {
                 rows.add(new Row(eraLine(cal, c), 11, st.sub, 400).gap(8));
             }
             if (!ev.isEmpty()) rows.add(new Row(ev.get(0).title + (ev.size() > 1 ? " +" + num(ev.size() - 1, "en") : ""), 12, ev.get(0).color, 500).dot(ev.get(0).color).gap(0));
+            else { String nh = nextHol(); if (nh != null) rows.add(new Row(nh, 12, st.sub, 500).dot(FRI).gap(0)); }
             column(kit, rows, colX, colW, pad, H - pad);
         } else {
             List<Row> rows = new ArrayList<>();
@@ -191,6 +216,7 @@ public final class WidgetRenderer {
             rows.add(new Row(monthLine, 14, st.fg, 600).gap(8));
             for (int i = 1; i < cals.size(); i++) { String cal = cals.get(i); rows.add(new Row(dateText(cal, CalMath.toCal(cal, n), true), 12, st.fg, 500).dot(calColor(cal)).gap(3)); }
             if (!ev.isEmpty()) rows.add(new Row(ev.get(0).title, 11, ev.get(0).color, 500).dot(ev.get(0).color));
+            else if (H >= 130) { String nh = nextHol(); if (nh != null) rows.add(new Row(nh, 11, st.sub, 500).dot(FRI)); }
             column(kit, rows, pad, W - 2 * pad, pad, H - pad);
         }
     }
@@ -220,7 +246,7 @@ public final class WidgetRenderer {
         float cw = (W - 2 * pad) / 7, ch = (H - gridTop - pad) / rows;
         for (int i = 0; i < 7; i++) {
             int wd = (s.weekStart + i) % 7;
-            kit.text(CalMath.week(wd, lang, true), pad + cw * i + cw / 2, wsY, Math.min(9.5f, cw * 0.3f), wd == 5 ? FRI : st.sub, 600, 1);
+            kit.text(CalMath.week(wd, lang, true), pad + cw * i + cw / 2, wsY, Math.min(9.5f, cw * 0.3f), s.isWeekend(wd) ? FRI : st.sub, 600, 1);
         }
         boolean showSec = !secs.isEmpty() && ch >= 24 && cw >= 26;
         float mainSize = Math.min(15, Math.min(ch * (showSec ? 0.4f : 0.5f), cw * 0.42f));
@@ -231,7 +257,7 @@ public final class WidgetRenderer {
             boolean isToday = n == today;
             if (isToday) kit.rrect(x + 1.5f, y + 1.5f, cw - 3, ch - 3, 7, st.accent);
             float mainY = showSec ? y + ch * 0.44f : y + ch * 0.62f;
-            int mc = isToday ? st.onAccent : (wkd == 5 || s.isHoliday(n) ? FRI : st.fg);
+            int mc = isToday ? st.onAccent : (s.isWeekend(wkd) || s.isHoliday(n) ? FRI : st.fg);
             kit.text(num(d + 1, P), cx, mainY, mainSize, mc, isToday ? 700 : 600, 1);
             if (showSec) {
                 String[] ts = new String[secs.size()]; float tw = 0, gap = 4;

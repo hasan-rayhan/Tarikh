@@ -44,6 +44,7 @@
                 <action android:name="android.intent.action.DATE_CHANGED" />
                 <action android:name="android.intent.action.LOCALE_CHANGED" />
                 <action android:name="com.notionstudio.tarikh.MIDNIGHT" />
+                <action android:name="com.notionstudio.tarikh.REMIND" />
             </intent-filter>
         </receiver>
     </application>
@@ -51,5 +52,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

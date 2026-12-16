@@ -20,7 +20,7 @@ public class WidgetBridgePlugin extends Plugin {
             .putString("settings", call.getString("settings", "{}"))
             .putString("events", call.getString("events", "[]"))
             .apply();
-        new Thread(() -> WidgetUpdater.updateAll(ctx)).start();
+        new Thread(() -> { WidgetUpdater.updateAll(ctx); Reminder.schedule(ctx); }).start();
         call.resolve();
     }
 
@@ -52,6 +52,30 @@ public class WidgetBridgePlugin extends Plugin {
         } catch (Exception ignored) {}
         JSObject r = new JSObject();
         r.put("supported", ok);
+        call.resolve(r);
+    }
+
+    /** notification permission: {granted}; asks for it on Android 13+ when ask is true */
+    @PluginMethod
+    public void notifyPermission(PluginCall call) {
+        android.app.Activity act = getActivity();
+        boolean granted = android.os.Build.VERSION.SDK_INT < 33
+            || getContext().checkSelfPermission("android.permission.POST_NOTIFICATIONS") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (!granted && Boolean.TRUE.equals(call.getBoolean("ask", false)) && act != null)
+            act.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4101);
+        android.app.NotificationManager nm = (android.app.NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        JSObject r = new JSObject();
+        r.put("granted", granted && (nm == null || nm.areNotificationsEnabled()));
+        call.resolve(r);
+    }
+
+    /** the tab a widget tap asked for (once), or "" */
+    @PluginMethod
+    public void launchTab(PluginCall call) {
+        String t = MainActivity.pendingTab;
+        MainActivity.pendingTab = null;
+        JSObject r = new JSObject();
+        r.put("tab", t == null ? "" : t);
         call.resolve(r);
     }
 

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0F1B2D">
+<link rel="icon" href="data:,">
 <title>তারিখ</title>
 <meta name="claude:search" content="A Bangla calendar app showing English (Gregorian), Bangla (Bangabda) and Hijri dates together. It has a today view, a month grid with all three dates in each cell, a date converter, events, and a designer for home-screen widgets with live previews. Navy and gold mobile app layout with a bottom tab bar.">
 <style>
@@ -180,6 +181,19 @@ nav.tabs button.on svg{color:var(--acc)}
 .devrow .go{width:20px;height:20px;color:var(--soft);flex:none}
 .ver{margin:0;padding:10px 14px;font-size:13px;color:var(--soft)}
 [hidden]{display:none!important}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease}
+button:active{transform:scale(.96)}
+.cell:active{transform:scale(.92)}
+main>section.enter{animation:enter .22s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid.slide-l{animation:slideL .24s ease-out}.grid.slide-r{animation:slideR .24s ease-out}
+@keyframes slideL{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.scrim.open{animation:fade .18s ease-out}
+@keyframes fade{from{background:rgba(5,10,20,0)}}
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -252,7 +266,7 @@ nav.tabs button.on svg{color:var(--acc)}
         <span class="lab" data-i="wAccent"></span>
         <div class="colors" id="wAccents"></div>
         <span class="lab"><span data-i="wOpacity"></span></span>
-        <input type="range" id="wOp" min="15" max="100" step="5">
+        <input type="range" id="wOp" min="0" max="100" step="5">
         <div class="rangev"><span data-i="glass"></span><span id="wOpV"></span><span data-i="solid"></span></div>
         <span class="lab" data-i="wRadius"></span>
         <input type="range" id="wRad" min="0" max="32" step="2">
@@ -316,19 +330,24 @@ const TX = {
   wNoteWeb:'এটা প্রিভিউ। আসল উইজেট অ্যান্ড্রয়েড অ্যাপে হোম স্ক্রিনে যোগ করা যায়।',
   pinOk:'আপনার লঞ্চারের বার্তায় “যোগ করুন” চাপুন',pinNo:'এই লঞ্চার সরাসরি যোগ সমর্থন করে না। হোম স্ক্রিনের খালি জায়গায় চেপে ধরুন → উইজেট → তারিখ।',
   pinWeb:'এটা অ্যান্ড্রয়েড অ্যাপে কাজ করবে',
-  thNavy:'নেভি',thLight:'সাদা',thBlack:'কালো',thGreen:'সবুজ',thMaroon:'মেরুন',thCream:'ক্রিম',
+  thNavy:'নেভি',thLight:'সাদা',thBlack:'কালো',thGreen:'সবুজ',thMaroon:'মেরুন',thCream:'ক্রিম',thClear:'স্বচ্ছ (শুধু লেখা)',
   settings:'সেটিংস',lang:'অ্যাপের ভাষা',appTheme:'অ্যাপের থিম',light:'আলো',dark:'অন্ধকার',auto:'ফোনের মতো',
-  weekStart:'সপ্তাহ শুরু',hAdj:'হিজরি তারিখ সমন্বয়',hAdjD:'বাংলাদেশে সাধারণত সৌদি আরবের এক দিন পরে মাস শুরু হয়। চাঁদ দেখার ঘোষণা অনুযায়ী এক দিন আগে-পিছে করুন।',
+  weekStart:'সপ্তাহ শুরু',weekendT:'সাপ্তাহিক ছুটি',hAdj:'হিজরি তারিখ সমন্বয়',hAdjD:'বাংলাদেশে সাধারণত সৌদি আরবের এক দিন পরে মাস শুরু হয়। চাঁদ দেখার ঘোষণা অনুযায়ী এক দিন আগে-পিছে করুন।',
   hAdjV:a=>a===0?'উম্মুল কুরা (সৌদি)':(a>0?'+':'−')+D(Math.abs(a))+' দিন',showHol:'দিবস ও ধর্মীয় দিন দেখান',showHolD:'জাতীয় দিবস, পহেলা বৈশাখ, ঈদ ইত্যাদি',
-  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.৫',close:'বন্ধ করুন',
+  devBy:'ডেভেলপার',devName:'হাসান রায়হান',service:'একটি সেবা:',ver:'তারিখ · সংস্করণ ১.৬',close:'বন্ধ করুন',
   eraEn:'খ্রিস্টাব্দ',eraBn:'বঙ্গাব্দ',eraHj:'হিজরি',
-  myEv:'আমার ইভেন্ট',holList:'ছুটির তালিকা',hGov:'সরকারি',hOpt:'ঐচ্ছিক',hAll:'সব',tG:'সাধারণ ছুটি',tE:'নির্বাহী আদেশে',tO:'ঐচ্ছিক',tP:'সরকারি ছুটি',hGoogle:y=>`${D(y)} সালের তালিকা Google-এর বাংলাদেশ ছুটির ক্যালেন্ডার থেকে নিজে থেকে নেওয়া। সাধারণ আর নির্বাহী আদেশের ছুটি আলাদা করা নেই, ঐচ্ছিক ছুটিও নেই।`,
+  remT:'রিমাইন্ডার',remOn:'ইভেন্টের দিন সকালে নোটিফিকেশন',remOnD:'আপনার ইভেন্ট আর ছুটির দিনে ফোনে একটা নোটিফিকেশন আসবে',remTime:'কখন',remBefore:'এক দিন আগেও মনে করাও',remHol:'ছুটি ও দিবসের দিনেও জানাও',
+  remNoPerm:'নোটিফিকেশনের অনুমতি দেওয়া হয়নি। ফোনের সেটিংসে "তারিখ" অ্যাপের নোটিফিকেশন চালু করুন।',remWeb:'অ্যান্ড্রয়েড অ্যাপে নোটিফিকেশন আসবে',hourL:h=>h<12?`সকাল ${D(h)}টা`:h===12?'দুপুর ১২টা':`বিকেল ${D(h-12)}টা`,
+  bkT:'ব্যাকআপ',bkD:'অ্যাপ মুছে আবার ইনস্টল করলে ইভেন্ট মুছে যায়। আগে ব্যাকআপ কপি করে কোথাও (যেমন নিজের মেসেঞ্জারে) রেখে দিন, পরে এখানে পেস্ট করে ফিরিয়ে আনুন।',
+  bkCopy:'ব্যাকআপ কপি করুন',bkRestore:'ব্যাকআপ থেকে ফিরিয়ে আনুন',bkPaste:'কপি করা ব্যাকআপটা এখানে পেস্ট করুন',bkCopied:n=>`${D(n)}টি ইভেন্টের ব্যাকআপ কপি হয়েছে`,bkDone:n=>`${D(n)}টি ইভেন্ট ফিরে এসেছে`,bkBad:'এটা তারিখ অ্যাপের ব্যাকআপ নয়',
+  copyDate:'তারিখ কপি',copied:'কপি হয়েছে',
+  myEv:'আমার ইভেন্ট',holList:'ছুটির তালিকা',hGov:'সরকারি',hOpt:'ঐচ্ছিক',hAll:'সব',tG:'সাধারণ ছুটি',tE:'নির্বাহী আদেশে',tO:'ঐচ্ছিক',tP:'সরকারি ছুটি',nextHolW:'পরের ছুটি',hGoogle:y=>`${D(y)} সালের তালিকা Google-এর বাংলাদেশ ছুটির ক্যালেন্ডার থেকে নিজে থেকে নেওয়া। সাধারণ আর নির্বাহী আদেশের ছুটি আলাদা করা নেই, ঐচ্ছিক ছুটিও নেই।`,
   rel:{muslim:'মুসলিম',hindu:'হিন্দু',christian:'খ্রিস্টান',buddhist:'বৌদ্ধ',ethnic:'ক্ষুদ্র নৃ-গোষ্ঠী'},moon:'চাঁদ দেখা সাপেক্ষে',weekendTag:'সাপ্তাহিক ছুটির দিন',
   hTotal:'মোট সরকারি ছুটি',hGen:'সাধারণ',hExec:'নির্বাহী আদেশে',hWeek:'শুক্র-শনিবারে',days:n=>D(n)+' দিন',
   hSrc:'সূত্র: জনপ্রশাসন মন্ত্রণালয়ের প্রজ্ঞাপন। চাঁদের উপর নির্ভরশীল ছুটি বাংলাদেশে চাঁদ দেখা অনুযায়ী নিজে থেকে সরে যায়।',
   hEst:y=>`${D(y)} সালের সরকারি তালিকা এখনো পাওয়া যায়নি। আগের বছরের নিয়ম অনুযায়ী সম্ভাব্য ছুটি দেখানো হচ্ছে। তালিকা প্রকাশ হলে ইন্টারনেট থেকে নিজে থেকেই যোগ হবে।`,
   hPartial:y=>`${D(y)} সালের বাকি ছুটিগুলো দেখানো হচ্ছে।`,
-  nextHol:'পরের সরকারি ছুটি',inARow:n=>`টানা ${D(n)} দিন ছুটি (শুক্র-শনিসহ)`,showOpt:'ঐচ্ছিক ছুটিও ক্যালেন্ডারে দেখান',showOptD:'সব ধর্মের ঐচ্ছিক ছুটি মাসের পাতায় দেখাবে',
+  nextHol:'পরের সরকারি ছুটি',inARow:n=>`টানা ${D(n)} দিন ছুটি (সাপ্তাহিক ছুটিসহ)`,showOpt:'ঐচ্ছিক ছুটিও ক্যালেন্ডারে দেখান',showOptD:'সব ধর্মের ঐচ্ছিক ছুটি মাসের পাতায় দেখাবে',
   online:'ইন্টারনেট থেকে হালনাগাদ',hAuto:'বাংলাদেশের চাঁদ দেখার ঘোষণা অনুযায়ী',hAutoD:'ইন্টারনেট থাকলে অ্যাপ নিজেই খবরে জাতীয় চাঁদ দেখা কমিটির ঘোষণা খুঁজে নেয় (অন্তত দুটি সংবাদমাধ্যম মিললে), না থাকলে শেষ জানা তথ্য আর ফোনের হিসাব দিয়ে চলে।',
   srcBd:(m,y)=>`হিজরি: ঘোষণা অনুযায়ী, সর্বশেষ ${m} ${D(y)}`,srcCalc:'হিজরি: ফোনের হিসাব (উম্মুল কুরা + সমন্বয়)',
   timeNet:m=>m===0?'সময়: ইন্টারনেটের সাথে মেলানো, ফোনের ঘড়ি ঠিক আছে':`সময়: ফোনের ঘড়ি ${D(Math.abs(m))} মিনিট ${m>0?'পিছিয়ে':'এগিয়ে'}, ইন্টারনেটের সময় ব্যবহার হচ্ছে`,
@@ -353,19 +372,24 @@ const TX = {
   wNoteWeb:'This is a preview. The real widget is added to the home screen from the Android app.',
   pinOk:'Tap “Add” in your launcher’s message',pinNo:"This launcher can't add widgets directly. Long-press an empty spot on the home screen → Widgets → Tarikh.",
   pinWeb:'This works in the Android app',
-  thNavy:'Navy',thLight:'White',thBlack:'Black',thGreen:'Green',thMaroon:'Maroon',thCream:'Cream',
+  thNavy:'Navy',thLight:'White',thBlack:'Black',thGreen:'Green',thMaroon:'Maroon',thCream:'Cream',thClear:'See-through (text only)',
   settings:'Settings',lang:'App language',appTheme:'App theme',light:'Light',dark:'Dark',auto:'Like phone',
-  weekStart:'Week starts on',hAdj:'Hijri date adjustment',hAdjD:'In Bangladesh months usually start a day after Saudi Arabia. Move a day either way to match the moon-sighting announcement.',
+  weekStart:'Week starts on',weekendT:'Weekly day off',hAdj:'Hijri date adjustment',hAdjD:'In Bangladesh months usually start a day after Saudi Arabia. Move a day either way to match the moon-sighting announcement.',
   hAdjV:a=>a===0?'Umm al-Qura (Saudi)':(a>0?'+':'−')+Math.abs(a)+(Math.abs(a)===1?' day':' days'),showHol:'Show national & religious days',showHolD:'National days, Pohela Boishakh, Eid and more',
-  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.5',close:'Close',
+  devBy:'Developer',devName:'Hasan Rayhan',service:'A service of',ver:'Tarikh · Version 1.6',close:'Close',
   eraEn:'AD',eraBn:'BS',eraHj:'AH',
-  myEv:'My events',holList:'Holidays',hGov:'Government',hOpt:'Optional',hAll:'All',tG:'Public holiday',tE:'Executive order',tO:'Optional',tP:'Government holiday',hGoogle:y=>`The ${y} list was picked up automatically from Google's Bangladesh holiday calendar. It doesn't separate public and executive-order days and has no optional holidays.`,
+  remT:'Reminders',remOn:'Notify me on the morning of events',remOnD:'A notification on days with your events and holidays',remTime:'When',remBefore:'Also remind me a day before',remHol:'Include holidays and special days',
+  remNoPerm:'Notifications are not allowed. Turn on notifications for Tarikh in the phone settings.',remWeb:'Notifications come in the Android app',hourL:h=>h<12?`${h} am`:h===12?'12 noon':`${h-12} pm`,
+  bkT:'Backup',bkD:'Reinstalling the app removes your events. Copy a backup and keep it somewhere (e.g. send it to yourself), then paste it here to bring them back.',
+  bkCopy:'Copy backup',bkRestore:'Restore from backup',bkPaste:'Paste the copied backup here',bkCopied:n=>`Backup of ${n} events copied`,bkDone:n=>`${n} events restored`,bkBad:"This isn't a Tarikh backup",
+  copyDate:'Copy date',copied:'Copied',
+  myEv:'My events',holList:'Holidays',hGov:'Government',hOpt:'Optional',hAll:'All',tG:'Public holiday',tE:'Executive order',tO:'Optional',tP:'Government holiday',nextHolW:'Next holiday',hGoogle:y=>`The ${y} list was picked up automatically from Google's Bangladesh holiday calendar. It doesn't separate public and executive-order days and has no optional holidays.`,
   rel:{muslim:'Muslim',hindu:'Hindu',christian:'Christian',buddhist:'Buddhist',ethnic:'Ethnic groups'},moon:'Subject to moon sighting',weekendTag:'Weekend',
   hTotal:'Government holidays',hGen:'Public',hExec:'Executive',hWeek:'On Fri/Sat',days:n=>n+(n===1?' day':' days'),
   hSrc:"Source: Ministry of Public Administration notice. Holidays that depend on the moon move with Bangladesh's moon sighting automatically.",
   hEst:y=>`The official ${y} list hasn't reached the app yet. Likely holidays by the usual rules are shown; the official list is added automatically from the internet once it's published.`,
   hPartial:y=>`Remaining holidays of ${y}.`,
-  nextHol:'Next government holiday',inARow:n=>`${n} days off in a row (with Fri/Sat)`,showOpt:'Show optional holidays in the calendar',showOptD:'Optional holidays of all religions on the month page',
+  nextHol:'Next government holiday',inARow:n=>`${n} days off in a row (with weekly days off)`,showOpt:'Show optional holidays in the calendar',showOptD:'Optional holidays of all religions on the month page',
   online:'Update from the internet',hAuto:"Follow Bangladesh's moon sighting",hAutoD:"With internet the app finds the National Moon Sighting Committee's announcements in the news by itself (when at least two outlets agree); offline it uses the last known data and the phone's own calculation.",
   srcBd:(m,y)=>`Hijri: as announced, latest ${m} ${y}`,srcCalc:'Hijri: phone calculation (Umm al-Qura + adjustment)',
   timeNet:m=>m===0?'Time: checked online, phone clock is right':`Time: phone clock is ${Math.abs(m)} min ${m>0?'slow':'fast'}, using internet time`,
@@ -381,12 +405,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const THEMES = {
   navy:{bg:'#0F1B2D',fg:'#FFFFFF',sub:'#9FB0C8'}, light:{bg:'#FFFFFF',fg:'#1B2430',sub:'#6B7684'},
   black:{bg:'#000000',fg:'#FFFFFF',sub:'#9A9A9A'}, green:{bg:'#006A4E',fg:'#FFFFFF',sub:'#BFE3D6'},
-  maroon:{bg:'#5B1A2E',fg:'#FFFFFF',sub:'#E6C2CC'}, cream:{bg:'#FFF6E5',fg:'#3B2A14',sub:'#8A7357'}
+  maroon:{bg:'#5B1A2E',fg:'#FFFFFF',sub:'#E6C2CC'}, cream:{bg:'#FFF6E5',fg:'#3B2A14',sub:'#8A7357'},
+  clear:{bg:'#000000',fg:'#FFFFFF',sub:'#EDEDED',opacity:0}
 };
 const ACCENTS = ['#F5A524','#E5484D','#30A46C','#3E63DD','#8E4EC6','#12A594','#F76B15'];
 const EV_COLORS = ['#3E63DD','#E5484D','#30A46C','#F5A524','#8E4EC6','#12A594'];
 const wdef = (primary, extra) => Object.assign({theme:'navy',bg:'#0F1B2D',fg:'#FFFFFF',sub:'#9FB0C8',accent:'#F5A524',opacity:92,radius:22,primary,show:{en:true,bn:true,hj:true},hijriAr:false,events:true}, extra||{});
-const DEF = {lang:'bn',theme:'auto',weekStart:6,hijriAdj:-1,hijriAuto:true,holidays:true,showOptional:false,monthCal:'en',
+const DEF = {lang:'bn',theme:'auto',weekStart:6,weekend:'fri',notify:false,notifyHour:8,notifyBefore:true,notifyHol:true,hijriAdj:-1,hijriAuto:true,holidays:true,showOptional:false,monthCal:'en',
   widgets:{today:wdef('en'),month:wdef('en'),strip:wdef('en',{radius:18})}};
 function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
 let S = load('tc.settings', null);
@@ -428,10 +453,17 @@ const HOL = [
  {cal:'hj',m:10,d:1,bn:'ঈদুল ফিতর',en:'Eid-ul-Fitr'},
  {cal:'hj',m:12,d:10,bn:'ঈদুল আজহা',en:'Eid-ul-Azha'}
 ];
+/* does event ev fall on day n? A repeating event on a day this month doesn't have
+   (29 Feb, the 31st, Hijri day 30) falls on the month's last day instead */
+function dayMatches(ev, c, n){
+  if (c.d === ev.d) return true;
+  if (c.d < 28 || ev.d <= c.d) return false;
+  return C.toCal(ev.cal, n + 1).m !== c.m; // n is the last day of its month
+}
 function occurs(ev, n){
   const c = C.toCal(ev.cal, n);
-  if (ev.repeat === 'yearly') return c.m === ev.m && c.d === ev.d && c.y >= ev.y;
-  if (ev.repeat === 'monthly') return c.d === ev.d && (c.y > ev.y || (c.y === ev.y && c.m >= ev.m));
+  if (ev.repeat === 'yearly') return c.m === ev.m && c.y >= ev.y && (c.y === ev.y ? c.d === ev.d : dayMatches(ev, c, n));
+  if (ev.repeat === 'monthly') return (c.y > ev.y || (c.y === ev.y && c.m >= ev.m)) && ((c.y === ev.y && c.m === ev.m) ? c.d === ev.d : dayMatches(ev, c, n));
   return c.y === ev.y && c.m === ev.m && c.d === ev.d;
 }
 let evCache = new Map();
@@ -457,9 +489,14 @@ const CAL_COLOR = {en:'var(--en)',bn:'var(--bn)',hj:'var(--hj)'};
 const fmt = (cal, n, o) => C.format(cal, C.toCal(cal, n), L(), o);
 const fmtAr = n => C.format('hj', C.toHijri(n), 'ar');
 const wk = n => C.WEEK[L()][C.fromDayNum(n).w];
+const isWeekend = w => w === 5 || (S.weekend === 'frisat' && w === 6);
 const era = cal => t({en:'eraEn',bn:'eraBn',hj:'eraHj'}[cal]);
 const calName = cal => t({en:'calEn',bn:'calBn',hj:'calHj'}[cal]);
 
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+}
 function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
 
 /* ---------- tabs ---------- */
@@ -472,6 +509,7 @@ $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) go(b.da
 function go(k){
   TAB = k;
   TABS.forEach(x => $('#tab-' + x).hidden = x !== k);
+  const sec = $('#tab-' + k); sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter');
   drawTabs(); render(); window.scrollTo(0, 0);
 }
 
@@ -487,7 +525,7 @@ function renderToday(){
   </div>`;
   html += `<span class="lab">${t('todayEvents')}</span><div class="card" style="padding:6px 14px">` +
     (evs.length ? evs.map(e => evRow(e, n, true)).join('') : `<div class="empty">${t('noEvents')}</div>`) + `</div>`;
-  const nh = window.Holidays && nextHoliday(n);
+  const nh = window.Holidays && nextHoliday(n + 1);
   if (nh) {
     const g = C.fromDayNum(nh.n), dd = nh.n - n;
     html += `<span class="lab">${t('nextHol')}</span><div class="card next" id="nextHol" style="cursor:pointer"><div class="big">${dd === 0 ? t('today') : D(dd)}${dd ? `<small>${L()==='en'?'days':'দিন বাকি'}</small>` : ''}</div>
@@ -522,12 +560,12 @@ function renderMonth(){
   const ws = S.weekStart, lead = (C.fromDayNum(sp.start).w - ws + 7) % 7;
   const total = Math.ceil((lead + sp.len) / 7) * 7, secs = ['en','bn','hj'].filter(c => c !== P);
   let h = '';
-  for (let i = 0; i < 7; i++){ const w = (ws + i) % 7; h += `<div class="wh ${w===5?'f':''}">${C.WEEK_S[L()][w]}</div>`; }
+  for (let i = 0; i < 7; i++){ const w = (ws + i) % 7; h += `<div class="wh ${isWeekend(w)?'f':''}">${C.WEEK_S[L()][w]}</div>`; }
   for (let i = 0; i < total; i++){
     const n = sp.start - lead + i, inM = i >= lead && i < lead + sp.len, w = C.fromDayNum(n).w;
     const ev = eventsOn(n), cp = C.toCal(P, n);
     const sec = secs.map(cal => { const c = C.toCal(cal, n); return `<span class="x" style="color:${CAL_COLOR[cal]}">${D(c.d)}</span>`; }).join('');
-    h += `<button class="cell ${inM?'':'out'} ${w===5?'f':''} ${ev.isHoliday?'hd':''} ${n===today?'today':''} ${n===mSel?'sel':''}" data-n="${n}"><span class="m">${D(cp.d)}</span><span class="s">${sec}</span>${ev.length ? `<span class="dots">${ev.slice(0,3).map(e => `<i style="background:${e.color}"></i>`).join('')}</span>` : ''}</button>`;
+    h += `<button class="cell ${inM?'':'out'} ${isWeekend(w)?'f':''} ${ev.isHoliday?'hd':''} ${n===today?'today':''} ${n===mSel?'sel':''}" data-n="${n}"><span class="m">${D(cp.d)}</span><span class="s">${sec}</span>${ev.length ? `<span class="dots">${ev.slice(0,3).map(e => `<i style="background:${e.color}"></i>`).join('')}</span>` : ''}</button>`;
   }
   $('#mGrid').innerHTML = h;
   $('#mLegend').innerHTML = ['en','bn','hj'].map(c => `<span><i style="background:${CAL_COLOR[c]}"></i>${calName(c)}${c===P?' ★':''}</span>`).join('');
@@ -537,8 +575,9 @@ function renderMonth(){
   $('#mList').innerHTML = rows.length ? `<span class="lab">${t('events')}</span><div class="card" style="padding:6px 14px">${rows.join('')}</div>` : '';
 }
 $('#mcalSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.monthCal = b.dataset.c; saveAll(); renderMonth(); };
-$('#mPrev').onclick = () => { const sp = C.monthSpan(S.monthCal, mAnchor); mAnchor = sp.start - 1; renderMonth(); };
-$('#mNext').onclick = () => { const sp = C.monthSpan(S.monthCal, mAnchor); mAnchor = sp.start + sp.len; renderMonth(); };
+function slideGrid(dir){ const g = $('#mGrid'); g.classList.remove('slide-l', 'slide-r'); void g.offsetWidth; g.classList.add(dir > 0 ? 'slide-l' : 'slide-r'); }
+$('#mPrev').onclick = () => { const sp = C.monthSpan(S.monthCal, mAnchor); mAnchor = sp.start - 1; renderMonth(); slideGrid(-1); };
+$('#mNext').onclick = () => { const sp = C.monthSpan(S.monthCal, mAnchor); mAnchor = sp.start + sp.len; renderMonth(); slideGrid(1); };
 $('#mToday').onclick = () => { mAnchor = mSel = C.todayNum(); renderMonth(); };
 $('#mGrid').onclick = e => { const b = e.target.closest('.cell'); if (!b) return; mSel = +b.dataset.n; renderMonth(); daySheet(mSel); };
 (() => { // swipe between months
@@ -562,9 +601,10 @@ function daySheet(n){
    <div class="res"><i style="background:var(--bn)"></i><div><b>${fmt('bn', n)}</b><small>${t('calBnL')} · ${C.SEASON[L()][C.season(b.m)]}</small></div></div>
    <div class="res"><i style="background:var(--hj)"></i><div><b>${fmt('hj', n)}</b><small>${t('calHjL')}</small></div><span class="ar">${fmtAr(n)}</span></div>
    ${evs.length ? `<span class="lab">${t('events')}</span>` + evs.map(e => evRow(e, n, true)).join('') : ''}
-   <div class="btns"><button class="btn ghost" data-act="close">${t('close')}</button><button class="btn acc" data-act="add">${t('addEvent')}</button></div>`);
-  $('#sheet').onclick = e => {
+   <div class="btns"><button class="btn ghost" data-act="copy">${t('copyDate')}</button><button class="btn acc" data-act="add">${t('addEvent')}</button></div>`);
+  $('#sheet').onclick = async e => {
     const a = e.target.closest('[data-act]'), r = e.target.closest('[data-ev]');
+    if (a && a.dataset.act === 'copy') { toast(await copyText(`${wk(n)}, ${fmt('en', n, {era:true})} · ${fmt('bn', n, {era:true})} · ${fmt('hj', n, {era:true})}`) ? t('copied') : '—'); return; }
     if (a && a.dataset.act === 'close') closeSheet();
     else if (a && a.dataset.act === 'add') eventForm(null, n);
     else if (r) eventForm(E.find(x => x.id === r.dataset.ev));
@@ -713,7 +753,7 @@ function nextHoliday(from){
   for (let n = from; n < from + 400; n++) {
     const hs = Holidays.on(n).filter(Holidays.isPublic);
     if (!hs.length) continue;
-    const isOff = x => [5,6].includes(C.fromDayNum(x).w) || Holidays.on(x).some(Holidays.isPublic);
+    const isOff = x => isWeekend(C.fromDayNum(x).w) || Holidays.on(x).some(Holidays.isPublic);
     let a = n, b = n; while (isOff(a - 1)) a--; while (isOff(b + 1)) b++;
     return {n, h: hs[0], run: b - a + 1, a, b};
   }
@@ -729,12 +769,12 @@ const WT = [['today','wToday','wToday'],['month','wMonth','wMonth'],['strip','wS
 const WSIZES = {today:[['2×2',110,110],['4×2',250,115],['5×2',320,115]], month:[['4×3',250,200],['4×4',250,260],['5×4',320,260]], strip:[['4×1',250,56],['5×1',320,56],['4×2',250,110]]};
 let wType = 'today', wSize = {today:1, month:1, strip:0};
 const lum = hex => { const h = hex.slice(1), r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16); return (0.299*r + 0.587*g + 0.114*b) / 255; };
-function wCtx(st){ return {st: Object.assign({}, st, {onAccent: lum(st.accent) > 0.62 ? '#1B2430' : '#FFFFFF'}), lang: L(), weekStart: S.weekStart, today: C.todayNum(), eventsOn, isHoliday: n => !!eventsOn(n).isHoliday}; }
+function wCtx(st){ return {st: Object.assign({}, st, {onAccent: lum(st.accent) > 0.62 ? '#1B2430' : '#FFFFFF'}), lang: L(), weekStart: S.weekStart, satWeekend: S.weekend === 'frisat', nextHoliday: from => { const nh = window.Holidays && nextHoliday(from); return nh && {title: L() === 'en' ? nh.h.en : nh.h.n, days: nh.n - from + 1, label: t('nextHolW'), when: t('inDays')(nh.n - from + 1)}; }, today: C.todayNum(), eventsOn, isHoliday: n => !!eventsOn(n).isHoliday}; }
 function renderWidgets(){
   const st = S.widgets[wType];
   $('#wTypes').innerHTML = WT.map(([k, lab, ic]) => `<button data-w="${k}" class="${k===wType?'on':''}">${ICON[ic]}<span>${t(lab)}</span></button>`).join('');
   $('#wSizes').innerHTML = WSIZES[wType].map(([l], i) => `<button data-s="${i}" class="${i===wSize[wType]?'on':''}">${D(l)}</button>`).join('');
-  $('#wThemes').innerHTML = Object.entries(THEMES).map(([k, v]) => `<button data-th="${k}" class="${st.theme===k?'on':''}" style="background:${v.bg};color:${v.fg};${k==='light'?'border-color:var(--line)':''}">${t('th' + k[0].toUpperCase() + k.slice(1))}</button>`).join('');
+  $('#wThemes').innerHTML = Object.entries(THEMES).map(([k, v]) => `<button data-th="${k}" class="${st.theme===k?'on':''}" style="${k==='clear'?'background:linear-gradient(135deg,#5A7BA6,#2D3E63);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)':`background:${v.bg};color:${v.fg}`};${k==='light'?'border-color:var(--line)':''}">${t('th' + k[0].toUpperCase() + k.slice(1))}</button>`).join('');
   $('#wAccents').innerHTML = ACCENTS.map(c => `<button data-c="${c}" style="background:${c}" class="${st.accent===c?'on':''}"></button>`).join('');
   $('#wOp').value = st.opacity; $('#wOpV').textContent = D(st.opacity) + '%'; $('#wRad').value = st.radius;
   $('#wPrim').innerHTML = ['en','bn','hj'].map(c => `<button data-c="${c}" class="${c===st.primary?'on':''}">${calName(c)}</button>`).join('');
@@ -754,7 +794,8 @@ function drawPreview(){
 function wChange(fn){ fn(S.widgets[wType]); saveAll(); renderWidgets(); }
 $('#wTypes').onclick = e => { const b = e.target.closest('button'); if (b) { wType = b.dataset.w; renderWidgets(); } };
 $('#wSizes').onclick = e => { const b = e.target.closest('button'); if (b) { wSize[wType] = +b.dataset.s; renderWidgets(); } };
-$('#wThemes').onclick = e => { const b = e.target.closest('button'); if (b) wChange(st => Object.assign(st, THEMES[b.dataset.th], {theme: b.dataset.th})); };
+$('#wThemes').onclick = e => { const b = e.target.closest('button'); if (!b) return; const th = b.dataset.th;
+  wChange(st => { const was = st.theme; Object.assign(st, THEMES[th], {theme: th}); if (th !== 'clear' && was === 'clear') st.opacity = 92; }); };
 $('#wAccents').onclick = e => { const b = e.target.closest('button'); if (b) wChange(st => st.accent = b.dataset.c); };
 $('#wOp').oninput = e => { S.widgets[wType].opacity = +e.target.value; $('#wOpV').textContent = D(e.target.value) + '%'; drawPreview(); };
 $('#wOp').onchange = () => saveAll();
@@ -777,6 +818,14 @@ function settingsSheet(){
    <span class="lab">${t('lang')}</span>${seg('sLang', [['bn','বাংলা'],['en','English']], S.lang)}
    <span class="lab">${t('appTheme')}</span>${seg('sTheme', [['auto',t('auto')],['light',t('light')],['dark',t('dark')]], S.theme)}
    <span class="lab">${t('weekStart')}</span>${seg('sWeek', [[6,C.WEEK[L()][6]],[0,C.WEEK[L()][0]],[1,C.WEEK[L()][1]]], S.weekStart)}
+   <span class="lab">${t('weekendT')}</span>${seg('sWkend', [['fri',C.WEEK[L()][5]],['frisat',C.WEEK_S[L()][5] + (L() === 'en' ? ' & ' : ' ও ') + C.WEEK_S[L()][6]]], S.weekend)}
+   <span class="lab">${t('remT')}</span>
+   <label class="check"><input type="checkbox" id="sNotify" ${S.notify?'checked':''}><span><b>${t('remOn')}</b><small>${t('remOnD')}</small></span></label>
+   ${S.notify ? `<div style="padding-left:34px">
+     <span class="lab" style="margin-top:4px">${t('remTime')}</span>${seg('sHour', [6,7,8,9,10].map(h => [h, L() === 'en' ? h + ' am' : D(h) + 'টা']), S.notifyHour)}
+     <label class="check"><input type="checkbox" id="sBefore" ${S.notifyBefore?'checked':''}><span>${t('remBefore')}</span></label>
+     <label class="check"><input type="checkbox" id="sNHol" ${S.notifyHol?'checked':''}><span>${t('remHol')}</span></label>
+     <p class="note" id="sPermNote" hidden>${t('remNoPerm')}</p></div>` : ''}
    <span class="lab">${t('online')}</span>
    <label class="check"><input type="checkbox" id="sAuto" ${S.hijriAuto?'checked':''}><span><b>${t('hAuto')}</b><small>${t('hAutoD')}</small></span></label>
    <p class="note" style="margin-top:4px">${syncStatus()}</p>
@@ -785,6 +834,9 @@ function settingsSheet(){
    <p class="muted" style="font-size:13.5px;margin:8px 2px 0"><b id="sAdjV">${t('hAdjV')(S.hijriAdj)}</b> → ${fmt('hj', C.todayNum())}. ${t('hAdjD')}</p>`}
    <label class="check" style="margin-top:6px"><input type="checkbox" id="sHol" ${S.holidays?'checked':''}><span><b>${t('showHol')}</b><small>${t('showHolD')}</small></span></label>
    <label class="check"><input type="checkbox" id="sOpt" ${S.showOptional?'checked':''}><span><b>${t('showOpt')}</b><small>${t('showOptD')}</small></span></label>
+   <span class="lab">${t('bkT')}</span>
+   <p class="muted" style="font-size:13.5px;margin:0 2px 10px">${t('bkD')}</p>
+   <div class="btns" style="margin-top:0"><button class="btn ghost" id="sBkCopy">${t('bkCopy')}</button><button class="btn ghost" id="sBkRest">${t('bkRestore')}</button></div>
    <span class="lab">${t('devBy')}</span>
    <div class="dev">
     <a class="devrow" href="https://www.qrplanet.com/hrcard" rel="noopener"><svg class="hr" viewBox="0 0 1000 1000" role="img" aria-label="HR"><circle cx="500" cy="500" r="500" fill="#16171a"/><g transform="translate(110 110) scale(.78)"><polygon fill="#1C7CED" points="453.2,41 453.2,656 150.2,656 150.2,344"/><polygon fill="#F2F2F2" points="546.8,959 546.8,344 849.8,344 849.8,656"/></g></svg><span><b>${t('devName')}</b><small>qrplanet.com/hrcard</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -800,15 +852,55 @@ function settingsSheet(){
     if (id === 'sLang') S.lang = v;
     if (id === 'sTheme') S.theme = v;
     if (id === 'sWeek') S.weekStart = +v;
+    if (id === 'sWkend') S.weekend = v;
+    if (id === 'sHour') S.notifyHour = +v;
     if (id === 'sAdj') { S.hijriAdj = +v; C.setHijriAdj(S.hijriAdj); }
     resetCache(); saveAll(); applyTheme(); applyText(); render(); settingsSheet();
   };
   $('#sHol').onchange = e => { S.holidays = e.target.checked; resetCache(); saveAll(); render(); };
+  $('#sNotify').onchange = async e => {
+    S.notify = e.target.checked; saveAll();
+    if (S.notify && !NATIVE) toast(t('remWeb'));
+    if (S.notify && NATIVE) await notifyAllowed(true); // Android asks; the note below updates when the answer comes
+    settingsSheet();
+  };
+  if (S.notify) {
+    $('#sBefore').onchange = e => { S.notifyBefore = e.target.checked; saveAll(); };
+    $('#sNHol').onchange = e => { S.notifyHol = e.target.checked; saveAll(); };
+    let tries = 0;
+    const check = () => notifyAllowed(false).then(ok => { const el = $('#sPermNote'); if (!el) return; el.hidden = ok; if (!ok && ++tries < 12) setTimeout(check, 1500); });
+    check();
+  }
+  $('#sBkCopy').onclick = async () => {
+    const data = JSON.stringify({app: 'tarikh', v: 1, events: E, settings: S});
+    toast(await copyText(data) ? t('bkCopied')(E.length) : '—');
+  };
+  $('#sBkRest').onclick = () => restoreSheet();
   $('#sOpt').onchange = e => { S.showOptional = e.target.checked; resetCache(); saveAll(); render(); };
   $('#sAuto').onchange = e => { S.hijriAuto = e.target.checked; C.setUseBd(S.hijriAuto); resetCache(); saveAll(); applyText(); render(); settingsSheet(); };
   $('#sSync').onclick = async e => { e.target.textContent = t('syncing'); e.target.disabled = true; const ok = await syncOnline(true); toast(NATIVE ? t(ok ? 'syncOk' : 'syncFail') : t('syncWeb')); settingsSheet(); };
 }
 $('#setBtn').onclick = settingsSheet;
+async function notifyAllowed(ask){
+  if (!NATIVE || !NATIVE.notifyPermission) return true;
+  try { const r = await NATIVE.notifyPermission({ask}); return !!r.granted; } catch (e) { return true; }
+}
+function restoreSheet(){
+  openSheet(`<h3>${t('bkRestore')}</h3><span class="lab">${t('bkPaste')}</span>
+    <textarea id="bkText" rows="6" style="width:100%;border:1px solid var(--line);background:var(--pane);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)"></textarea>
+    <div class="btns"><button class="btn ghost" data-act="cancel">${t('cancel')}</button><button class="btn" data-act="ok">${t('bkRestore')}</button></div>`);
+  $('#sheet').onclick = e => {
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    if (a.dataset.act === 'cancel') return settingsSheet();
+    try {
+      const o = JSON.parse($('#bkText').value.trim());
+      if (!o || o.app !== 'tarikh' || !Array.isArray(o.events)) throw 0;
+      const ids = new Set(E.map(x => x.id)); let added = 0;
+      o.events.forEach(ev => { if (ev && ev.id && ev.title && ['en','bn','hj'].includes(ev.cal) && !ids.has(ev.id)) { E.push(ev); added++; } });
+      resetCache(); saveAll(); closeSheet(); render(); toast(t('bkDone')(added));
+    } catch (err) { toast(t('bkBad')); }
+  };
+}
 $('#themeBtn').onclick = () => { S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveAll(); applyTheme(); render(); };
 
 function applyTheme(){
@@ -837,10 +929,17 @@ function applyBd(json){
   try { const o = typeof json === 'string' ? JSON.parse(json) : json; if (o && Array.isArray(o.months)) { C.setBdMonths(o.months); return o; } } catch (e) {}
   return null;
 }
+/* "16 ডিসেম্বর, রাত ৯:২৫" — date and time in the app's language */
+function fmtStamp(ms){
+  const t0 = new Date(ms), h = t0.getHours(), m = String(t0.getMinutes()).padStart(2, '0'), h12 = h % 12 || 12;
+  const part = L() === 'en' ? (h < 12 ? 'am' : 'pm') : (h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত');
+  const date = `${D(t0.getDate())} ${C.monthName('en', t0.getMonth() + 1, L())}`;
+  return L() === 'en' ? `${date}, ${h12}:${m} ${part}` : `${date}, ${part} ${D(h12)}:${D(m)}`;
+}
 function syncStatus(){
   const L1 = C.usingBd() ? (b => t('srcBd')(C.monthName('hj', b.m, L()), b.y))(C.bdLast()) : t('srcCalc');
   const L2 = SYNC.ok && SYNC.offsetMin != null ? t('timeNet')(SYNC.offsetMin) : t('timePhone');
-  const when = SYNC.at ? new Date(SYNC.at).toLocaleString(L() === 'en' ? 'en-GB' : 'bn-BD', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) : '—';
+  const when = SYNC.at ? fmtStamp(SYNC.at) : '—';
   return `${esc(L1)}<br>${esc(L2)}<br>${esc(t('lastSync')(when))}`;
 }
 async function loadHolidays(){
@@ -878,7 +977,8 @@ async function syncOnline(force){
 /* new day while the app is open */
 let lastDay = C.todayNum();
 setInterval(() => { if (C.todayNum() !== lastDay) { lastDay = C.todayNum(); resetCache(); applyText(); render(); } }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - SYNC.at > 3 * 3600e3) syncOnline(false); if (!document.hidden && C.todayNum() !== lastDay) { lastDay = C.todayNum(); mAnchor = lastDay; resetCache(); applyText(); render(); } });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && $('#sPermNote')) notifyAllowed(false).then(ok => { const el = $('#sPermNote'); if (el) el.hidden = ok; }); if (!document.hidden && Date.now() - SYNC.at > 3 * 3600e3) syncOnline(false); if (!document.hidden && C.todayNum() !== lastDay) { lastDay = C.todayNum(); mAnchor = lastDay; resetCache(); applyText(); render(); } });
 
 (async function init(){
   try {
@@ -890,12 +990,22 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
   applyTheme(); applyText(); drawTabs(); render();
   pushNative();
   syncOnline(false);
+  window.__tarikhLaunch();
   try { await document.fonts.ready; await Promise.all(['400','600','700'].map(w => document.fonts.load(w + ' 16px "Hind Siliguri"'))); await document.fonts.load('16px BnDigits', '০১২'); await document.fonts.load('16px "Amiri Cal"', 'رجب'); } catch (e) {}
   if (TAB === 'widgets') drawPreview();
   // deep link from a widget: ?tab=month
   const q = new URLSearchParams(location.search).get('tab'); if (q && TABS.includes(q)) go(q);
 })();
 window.addEventListener('resize', () => { if (TAB === 'widgets') drawPreview(); });
+/* opened from a widget: show the tab it asked for */
+window.__tarikhLaunch = async () => {
+  if (!NATIVE || !NATIVE.launchTab) return;
+  try {
+    const r = await NATIVE.launchTab();
+    if (r && r.tab && TABS.includes(r.tab)) { closeSheet(); if (r.tab === 'month') mAnchor = mSel = C.todayNum(); go(r.tab); }
+  } catch (e) {}
+};
+
 /* Android back button: close a sheet, then go back to Today; on Today let the app close */
 window.__tarikhBack = () => {
   if ($('#scrim').classList.contains('open')) { closeSheet(); return true; }

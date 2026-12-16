@@ -62,7 +62,7 @@ public final class WidgetUpdater {
                 RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_frame);
                 rv.setImageViewBitmap(R.id.widget_img, bmp);
                 rv.setContentDescription(R.id.widget_img, describe(store));
-                PendingIntent open = openApp(ctx, id);
+                PendingIntent open = openApp(ctx, id, "month".equals(type) ? "month" : "today");
                 rv.setOnClickPendingIntent(R.id.widget_img, open);
                 boolean month = "month".equals(type);
                 int vis = month ? View.VISIBLE : View.GONE;
@@ -88,8 +88,9 @@ public final class WidgetUpdater {
 
     static SharedPreferences prefs(Context ctx) { return ctx.getSharedPreferences(Store.PREFS, Context.MODE_PRIVATE); }
 
-    static PendingIntent openApp(Context ctx, int id) {
-        Intent i = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    /** opens the app on a tab: the month widget opens the month page */
+    static PendingIntent openApp(Context ctx, int id, String tab) {
+        Intent i = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MainActivity.EXTRA_TAB, tab);
         return PendingIntent.getActivity(ctx, id * 4, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
     static PendingIntent nav(Context ctx, int id, int delta) {

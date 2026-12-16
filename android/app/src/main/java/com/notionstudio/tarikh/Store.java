@@ -16,10 +16,11 @@ public final class Store {
     public static final class Style {
         public int bg, fg, sub, accent, onAccent, opacity, radius;
         public String primary = "en";
-        public boolean showEn = true, showBn = true, showHj = true, hijriAr = false, events = true;
+        public boolean showEn = true, showBn = true, showHj = true, hijriAr = false, events = true, shadow = false;
         boolean shows(String cal) { return cal.equals(primary) || ("en".equals(cal) ? showEn : "bn".equals(cal) ? showBn : showHj); }
     }
-    public static final class Ev { public final String title; public final int color; Ev(String t, int c) { title = t; color = c; } }
+    public static final class Ev { public final String title; public final int color; public final boolean holiday;
+        Ev(String t, int c) { this(t, c, false); } Ev(String t, int c, boolean h) { title = t; color = c; holiday = h; } }
 
     private static final class UserEv { String title, cal, repeat; int y, m, d, color; }
     private static final class Hol { final String cal, bn, en; final int m, d; Hol(String cal, int m, int d, String bn, String en) { this.cal = cal; this.m = m; this.d = d; this.bn = bn; this.en = en; } }
@@ -46,7 +47,7 @@ public final class Store {
 
     public String lang = "bn";
     public int weekStart = 6;
-    public boolean holidays = true, showOptional = false;
+    public boolean holidays = true, showOptional = false, satWeekend = false;
     public HolidayStore gov = new HolidayStore();
     private JSONObject widgets = new JSONObject();
     private final List<UserEv> events = new ArrayList<>();
@@ -61,6 +62,7 @@ public final class Store {
             s.weekStart = o.optInt("weekStart", 6);
             s.holidays = o.optBoolean("holidays", true);
             s.showOptional = o.optBoolean("showOptional", false);
+            s.satWeekend = "frisat".equals(o.optString("weekend"));
             adj = o.optInt("hijriAdj", -1);
             CalMath.setUseBd(o.optBoolean("hijriAuto", true));
             JSONObject w = o.optJSONObject("widgets");
@@ -150,6 +152,9 @@ public final class Store {
         } catch (Exception e) { return base; }
     }
 
+    /** weekly days off: Friday, and Saturday too if chosen in settings */
+    public boolean isWeekend(int w) { return w == 5 || (satWeekend && w == 6); }
+
     /** true if day n is a government holiday (public or executive order) */
     public boolean isHoliday(long n) {
         for (HolidayStore.H h : gov.on(n)) if (h.isPublic()) return true;
@@ -173,9 +178,17 @@ public final class Store {
         if (sh != null) { st.showEn = sh.optBoolean("en", true); st.showBn = sh.optBoolean("bn", true); st.showHj = sh.optBoolean("hj", true); }
         st.hijriAr = o.optBoolean("hijriAr", false);
         st.events = o.optBoolean("events", true);
+        st.shadow = "clear".equals(o.optString("theme"));
         int r = Color.red(st.accent), g = Color.green(st.accent), b = Color.blue(st.accent);
         st.onAccent = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? 0xFF1B2430 : 0xFFFFFFFF;
         return st;
+    }
+
+    /** same day, or the month's last day when the event's day doesn't exist this month (as in index.html) */
+    private static boolean dayMatches(UserEv e, CalMath.D c, long n) {
+        if (c.d == e.d) return true;
+        if (c.d < 28 || e.d <= c.d) return false;
+        return CalMath.toCal(e.cal, n + 1).m != c.m;
     }
 
     public List<Ev> eventsOn(long n) {
@@ -183,8 +196,8 @@ public final class Store {
         for (UserEv e : events) {
             CalMath.D c = CalMath.toCal(e.cal, n);
             boolean hit;
-            if ("yearly".equals(e.repeat)) hit = c.m == e.m && c.d == e.d && c.y >= e.y;
-            else if ("monthly".equals(e.repeat)) hit = c.d == e.d && (c.y > e.y || (c.y == e.y && c.m >= e.m));
+            if ("yearly".equals(e.repeat)) hit = c.m == e.m && c.y >= e.y && (c.y == e.y ? c.d == e.d : dayMatches(e, c, n));
+            else if ("monthly".equals(e.repeat)) hit = (c.y > e.y || (c.y == e.y && c.m >= e.m)) && ((c.y == e.y && c.m == e.m) ? c.d == e.d : dayMatches(e, c, n));
             else hit = c.y == e.y && c.m == e.m && c.d == e.d;
             if (hit) out.add(new Ev(e.title, e.color));
         }
@@ -192,11 +205,11 @@ public final class Store {
         for (HolidayStore.H h : gov.on(n)) {
             if (!h.isPublic() && !showOptional) continue;
             pub |= h.isPublic();
-            out.add(new Ev("en".equals(lang) ? h.nameEn : h.name, h.isPublic() ? HOL_COLOR : 0xFF8E4EC6));
+            out.add(new Ev("en".equals(lang) ? h.nameEn : h.name, h.isPublic() ? HOL_COLOR : 0xFF8E4EC6, true));
         }
         if (holidays && !pub) for (Hol h : HOL) {
             CalMath.D c = CalMath.toCal(h.cal, n);
-            if (c.m == h.m && c.d == h.d) out.add(new Ev("en".equals(lang) ? h.en : h.bn, HOL_COLOR));
+            if (c.m == h.m && c.d == h.d) out.add(new Ev("en".equals(lang) ? h.en : h.bn, HOL_COLOR, true));
         }
         return out;
     }

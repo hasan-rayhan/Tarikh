@@ -42,7 +42,9 @@
     var w = this.g.measureText(text).width / this.k;
     var x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
     this.g.fillStyle = color; this.g.textAlign = 'left'; this.g.textBaseline = 'alphabetic';
+    if (this.shadow) { this.g.shadowColor = 'rgba(0,0,0,.6)'; this.g.shadowBlur = Math.max(1.5, size * 0.18) * 2 * this.k; this.g.shadowOffsetY = 0.8 * this.k; }
     this.g.fillText(text, x0 * this.k, y * this.k);
+    if (this.shadow) { this.g.shadowColor = 'transparent'; this.g.shadowBlur = 0; this.g.shadowOffsetY = 0; }
     return w;
   };
   /* largest size <= size at which text fits in maxW */
@@ -75,8 +77,10 @@
   };
 
   function background(kit, W, H, st) {
-    kit.rrect(0, 0, W, H, st.radius, hexA(st.bg, st.opacity / 100));
+    if (st.opacity > 0) kit.rrect(0, 0, W, H, st.radius, hexA(st.bg, st.opacity / 100));
+    kit.shadow = st.theme === 'clear';
   }
+  function weekend(ctx, w) { return w === 5 || (ctx.satWeekend && w === 6); }
   function shown(st) {
     var list = [st.primary];
     ORDER.forEach(function (c) { if (c !== st.primary && st.show[c]) list.push(c); });
@@ -88,7 +92,7 @@
     var st = ctx.st, n = ctx.today, w = C.fromDayNum(n).w, pad = 14;
     var cals = shown(st), P = cals[0], pc = C.toCal(P, n);
     var evs = st.events ? ctx.eventsOn(n) : [];
-    var wk = weekdayName(w, ctx), wkColor = w === 5 ? FRI : st.sub;
+    var wk = weekdayName(w, ctx), wkColor = weekend(ctx, w) ? FRI : st.sub;
     var monthLine = C.monthName(P, pc.m, P === 'hj' && st.hijriAr ? 'ar' : ctx.lang) + ' ' + num(pc.y, ctx, P);
     var others = cals.slice(1).map(function (cal) { var c = C.toCal(cal, n); return { cal: cal, t: dateText(cal, c, ctx), e: eraLine(cal, c, ctx) }; });
     var horiz = W >= 1.7 * H && W >= 200 && others.length > 0;
@@ -108,6 +112,7 @@
       var rows = [];
       others.forEach(function (o) { rows.push({ t: o.t, size: 15, color: st.fg, weight: 600, dot: CC[o.cal] }); rows.push({ t: o.e, size: 11, color: st.sub, gap: 8 }); });
       if (evs.length) rows.push({ t: evs[0].title + (evs.length > 1 ? ' +' + num(evs.length - 1, ctx) : ''), size: 12, color: evs[0].color || st.accent, weight: 500, dot: evs[0].color || st.accent, gap: 0 });
+      else { var nh = nextHol(ctx); if (nh) rows.push({ t: nh, size: 12, color: st.sub, weight: 500, dot: FRI, gap: 0 }); }
       column(kit, rows, colX, colW, pad, H - pad);
     } else {
       var rowsV = [{ t: wk, size: 12, color: wkColor, weight: 500, gap: 2 },
@@ -115,8 +120,21 @@
         { t: monthLine, size: 14, color: st.fg, weight: 600, gap: 8 }];
       others.forEach(function (o) { rowsV.push({ t: o.t, size: 12, color: st.fg, weight: 500, dot: CC[o.cal], gap: 3 }); });
       if (evs.length) rowsV.push({ t: evs[0].title, size: 11, color: evs[0].color || st.accent, weight: 500, dot: evs[0].color || st.accent });
+      else if (H >= 130) { var nh2 = nextHol(ctx); if (nh2) rowsV.push({ t: nh2, size: 11, color: st.sub, weight: 500, dot: FRI }); }
       column(kit, rowsV, pad, W - 2 * pad, pad, H - pad);
     }
+  }
+  /* "পরের ছুটি: বিজয় দিবস · আগামীকাল" (only when the widget shows events) */
+  function nextHol(ctx) {
+    if (!ctx.st.events || !ctx.nextHoliday) return null;
+    var h = ctx.nextHoliday(ctx.today + 1);
+    return h && h.days <= 60 ? shortName(h.title) + ' · ' + h.when : null;
+  }
+  /* "যিশু খ্রিষ্টের জন্মদিন (বড়দিন)" → "বড়দিন", "দুর্গাপূজা (বিজয়া দশমী)" → "দুর্গাপূজা" */
+  function shortName(t) {
+    var m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(t);
+    if (!m) return t;
+    return m[1].length > 14 && m[2].length <= 12 ? m[2] : m[1];
   }
   /* stack rows vertically, centred between top and bottom; shrink all if needed */
   function column(kit, rows, x, w, top, bottom) {
@@ -156,7 +174,7 @@
     var rows = Math.ceil((lead + span.len) / 7), cw = (W - 2 * pad) / 7, ch = (H - gridTop - pad) / rows;
     for (var i = 0; i < 7; i++) {
       var wd = (ctx.weekStart + i) % 7;
-      kit.text(weekdayName(wd, ctx, true), pad + cw * i + cw / 2, wsY, Math.min(9.5, cw * 0.3), wd === 5 ? FRI : st.sub, 600, 'center');
+      kit.text(weekdayName(wd, ctx, true), pad + cw * i + cw / 2, wsY, Math.min(9.5, cw * 0.3), weekend(ctx, wd) ? FRI : st.sub, 600, 'center');
     }
     var secs = ORDER.filter(function (c) { return c !== P && st.show[c]; });
     var showSec = secs.length && ch >= 24 && cw >= 26;
@@ -167,7 +185,7 @@
       var isToday = n === ctx.today;
       if (isToday) kit.rrect(x + 1.5, y + 1.5, cw - 3, ch - 3, 7, st.accent);
       var mainY = showSec ? y + ch * 0.44 : y + ch * 0.62;
-      var mc = isToday ? st.onAccent : (wkd === 5 || (ctx.isHoliday && ctx.isHoliday(n)) ? FRI : st.fg);
+      var mc = isToday ? st.onAccent : (weekend(ctx, wkd) || (ctx.isHoliday && ctx.isHoliday(n)) ? FRI : st.fg);
       kit.text(num(d + 1, ctx, P), cx, mainY, mainSize, mc, isToday ? 700 : 600, 'center');
       if (showSec) {
         var parts = secs.map(function (cal) { return { t: num(C.toCal(cal, n).d, ctx, cal), c: isToday ? hexA(st.onAccent, 0.85) : CC[cal] }; });
